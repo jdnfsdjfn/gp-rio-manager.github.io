@@ -2226,8 +2226,10 @@ function viewPrint(M) {
     var cust = M.custMap[invRow.customerId] || { name: invRow.customerName, address: "", phone: "" };
     var cs = M.custStats[invRow.customerId] || { remaining: 0 };
     var parts = (invRow.date || todayStr()).split("-");
-    var qrAmt = Math.max(0, Math.round(invRow.remaining > 0 ? invRow.remaining : invRow.total));
-    var qrUrl = "https://img.vietqr.io/image/" + encodeURIComponent(co.bankBin || "970403") + "-" + encodeURIComponent(co.bankAccount) + "-compact2.png?amount=" + qrAmt + "&addInfo=" + encodeURIComponent(invRow.id + " " + cust.id) + "&accountName=" + encodeURIComponent(co.accountOwner || "");
+    var priorDebt = f.printShowDebt ? Math.max(0, (cs.remaining || 0) - (invRow.remaining || 0)) : 0;
+    var payable = Math.max(0, (invRow.remaining || 0) + priorDebt);
+    var qrAmt = Math.round(payable);
+    var qrUrl = "https://img.vietqr.io/image/" + encodeURIComponent(co.bankBin || "970403") + "-" + encodeURIComponent(co.bankAccount) + "-compact2.png?amount=" + qrAmt + "&addInfo=" + encodeURIComponent(cust.id + " thanh toan " + invRow.id) + "&accountName=" + encodeURIComponent(co.accountOwner || "");
 
     sheet = '<div class="print-sheet' + (f.printSize === "a5" ? " a5" : "") + '">' +
       '<div class="ps-head">' +
@@ -2250,12 +2252,12 @@ function viewPrint(M) {
           var lineT = (Number(it.qty) || 0) * (Number(it.price) || 0);
           return '<tr><td class="text-center">' + (i + 1) + '</td><td>' + esc(it.spName) + (it.note && it.note !== "Đã Giao" ? ' <i>(' + esc(it.note) + ')</i>' : '') + '</td><td class="text-center">' + esc(it.unit) + '</td><td class="text-right num">' + fmtNum(it.qty) + '</td><td class="text-right num">' + (it.price > 0 ? fmtNum(it.price) : "Tặng") + '</td><td class="text-right num">' + (lineT > 0 ? fmtNum(lineT) : "0") + '</td></tr>';
         }).join("") +
-        '<tr><td colspan="5" class="text-right"><b>TỔNG CỘNG TIỀN HÀNG</b></td><td class="text-right num"><b>' + fmtMoney(invRow.total) + '</b></td></tr>' +
-        '<tr><td colspan="5" class="text-right">Đã thanh toán (TT trực tiếp + phiếu thu)</td><td class="text-right num">' + fmtMoney(invRow.totalPaid) + '</td></tr>' +
-        '<tr><td colspan="5" class="text-right"><b>CÒN LẠI (HÓA ĐƠN NÀY)</b></td><td class="text-right num"><b>' + fmtMoney(invRow.remaining) + '</b></td></tr>' +
-        (f.printShowDebt ? '<tr><td colspan="5" class="text-right"><i>Tổng dư nợ hiện tại của khách (tất cả HĐ)</i></td><td class="text-right num"><b>' + fmtMoney(cs.remaining) + '</b></td></tr>' : '') +
+        '<tr><td colspan="2" class="text-center"><b>TIỀN HÀNG</b></td><td colspan="4" class="text-right num"><b>' + fmtMoney(invRow.total) + '</b></td></tr>' +
+        '<tr><td colspan="2" class="text-center"><b>CÔNG NỢ</b></td><td colspan="4" class="text-right num"><b>' + fmtMoney(priorDebt) + '</b></td></tr>' +
+        (invRow.totalPaid > 0 ? '<tr><td colspan="2" class="text-center">ĐÃ THANH TOÁN</td><td colspan="4" class="text-right num">' + fmtMoney(invRow.totalPaid) + '</td></tr>' : '') +
+        '<tr><td colspan="2" class="text-center"><b>TỔNG CỘNG</b></td><td colspan="4" class="text-right num"><b>' + fmtMoney(payable) + '</b></td></tr>' +
       '</tbody></table>' +
-      (f.printShowWords ? '<div style="margin:8px 0"><b>Bằng chữ:</b> <i>' + esc(docSoTien(invRow.remaining > 0 ? invRow.remaining : invRow.total)) + '</i></div>' : '') +
+      (f.printShowWords ? '<div style="margin:8px 0"><b>Bằng chữ:</b> <i>' + esc(docSoTien(payable)) + '</i></div>' : '') +
       '<div style="text-align:right;font-style:italic;margin-top:8px">Cần Thơ, ngày ' + (parts[2] || "__") + ' tháng ' + (parts[1] || "__") + ' năm ' + (parts[0] || "____") + '</div>' +
       '<div class="ps-sign">' +
         '<div><b>Khách hàng</b><div class="ps-sign-space"></div><div>(Ký, ghi rõ họ tên)</div></div>' +
