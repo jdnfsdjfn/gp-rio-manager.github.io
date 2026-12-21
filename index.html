@@ -2197,6 +2197,56 @@ function renderExpenses(M) {
 }
 
 // === VIEW 9: PRINT ===
+
+var printInvoiceEdits = Object.create(null);
+function printInvoiceModel(M) {
+  var f = state.filters;
+  var r = M.invRows.find(function(x){return x.id === f.printInvId;}) || M.invRows[M.invRows.length-1];
+  if (!r) return null;
+  var c = M.custMap[r.customerId] || {}, co = state.db.company;
+  var cs = M.custStats[r.customerId] || {remaining:0};
+  return Object.assign({
+    key:r.id, number:r.id, date:r.date || todayStr(), dueDate:r.dueDate || "",
+    company:co.name, tagline:co.tagline, companyAddress:co.address, companyPhone:co.phone,
+    customer:c.name || r.customerName, address:c.address || "", phone:c.phone || "",
+    deliverer:"", keeper:"Lê Thành Đạt", creator:"", signer:"", title:"PHIẾU XUẤT KHO BÁN HÀNG", place:"Cần Thơ",
+    debt:Math.max(0,(cs.remaining||0)-(r.remaining||0)), paid:r.totalPaid||0,
+    items:deepClone(r.raw.items || [])
+  }, printInvoiceEdits[r.id] || {});
+}
+function printEditField(k,label,v,type) {
+  return '<div class="field"><label>'+esc(label)+'</label><input class="input" id="pe-'+k+'" type="'+(type||"text")+'" value="'+esc(v == null ? "" : v)+'" '+(type==="number"?'min="0" step="any"':'')+'></div>';
+}
+var printEditFields = [
+ ["title","Tiêu đề phiếu"],["number","Số phiếu"],["date","Ngày lập","date"],["dueDate","Hạn thanh toán","date"],
+ ["company","Tên công ty"],["tagline","Ngành nghề"],["companyAddress","Địa chỉ công ty"],["companyPhone","Điện thoại công ty"],
+ ["customer","Tên khách hàng"],["address","Địa chỉ khách hàng"],["phone","Điện thoại khách hàng"],["place","Địa điểm lập phiếu"],
+ ["signer","Người ký khách hàng"],["deliverer","Nhân viên giao hàng"],["keeper","Thủ kho"],["creator","Người lập phiếu"],
+ ["debt","Công nợ (VNĐ)","number"],["paid","Đã thanh toán (VNĐ)","number"]
+];
+function printEditRow(it) {
+  it=it||{};
+  return '<tr>'+["spName","unit","qty","price","note"].map(function(k){
+    var n=k==="qty"||k==="price";
+    return '<td><input class="input" data-pe="'+k+'" type="'+(n?"number":"text")+'" '+(n?'min="0" step="any"':'')+' value="'+esc(it[k]==null?"":it[k])+'"></td>';
+  }).join("")+'<td><button class="btn btn-danger btn-sm" onclick="this.closest(\'tr\').remove()">Xóa</button></td></tr>';
+}
+function openPrintInvoiceEditor() {
+  var d=printInvoiceModel(computeMetrics()); if(!d)return;
+  var body='<div class="alert-item">Chỉ chỉnh bản in của phiếu này trong phiên hiện tại, không thay đổi dữ liệu sổ bán hàng. Tổng tiền và QR được tính lại tự động.</div><div class="form-grid-3">'+printEditFields.map(function(a){return printEditField(a[0],a[1],d[a[0]],a[2]);}).join("")+'</div>'+
+  '<div class="card-title mt-4 mb-2">Danh sách hàng hóa</div><div class="table-wrap"><table class="line-table"><thead><tr><th>Tên hàng</th><th>ĐVT</th><th>SL</th><th>Đơn giá</th><th>Ghi chú</th><th></th></tr></thead><tbody id="pe-items">'+d.items.map(printEditRow).join("")+'</tbody></table></div>'+
+  '<button class="btn mt-2" onclick="document.getElementById(\'pe-items\').insertAdjacentHTML(\'beforeend\',printEditRow({qty:1,price:0}))">+ Thêm hàng</button>';
+  openModal("Chỉnh sửa phiếu xuất kho",body,'<button class="btn" onclick="resetPrintInvoiceEdit()">Khôi phục gốc</button><button class="btn" onclick="closeModal()">Hủy</button><button class="btn btn-primary" onclick="savePrintInvoiceEdit()">Áp dụng bản in</button>',"modal-lg");
+}
+function resetPrintInvoiceEdit(){var d=printInvoiceModel(computeMetrics());if(d)delete printInvoiceEdits[d.key];closeModal();render();}
+function savePrintInvoiceEdit(){
+  var d=printInvoiceModel(computeMetrics());if(!d)return;
+  var out={};var ok=true;
+  printEditFields.forEach(function(a){var el=document.getElementById("pe-"+a[0]);if(!el.checkValidity())ok=false;out[a[0]]=a[2]==="number"?Number(el.value||0):el.value.trim();});
+  out.items=Array.from(document.querySelectorAll("#pe-items tr")).map(function(tr){var item={};tr.querySelectorAll("input").forEach(function(el){if(!el.checkValidity())ok=false;item[el.dataset.pe]=el.type==="number"?Number(el.value||0):el.value.trim();});if(!item.spName)ok=false;return item;});
+  if(!ok||!out.items.length||!out.number||!out.date)return toast("Kiểm tra ngày, số phiếu, tên hàng và số tiền không âm.","err");
+  printInvoiceEdits[d.key]=out;closeModal();render();toast("Đã áp dụng chỉnh sửa bản in");
+}
 function viewPrint(M) {
   var f = state.filters;
   var ctrl = '<div class="card no-print mb-4"><div class="flex flex-wrap gap-3">' +
@@ -2215,6 +2265,7 @@ function viewPrint(M) {
     '<label class="flex gap-2" style="font-size:12.5px;cursor:pointer"><input type="checkbox"' + (f.printShowQR ? " checked" : "") + ' onchange="setFilter(\'printShowQR\',this.checked)"> Mã VietQR</label>' +
     '<label class="flex gap-2" style="font-size:12.5px;cursor:pointer"><input type="checkbox"' + (f.printShowDebt ? " checked" : "") + ' onchange="setFilter(\'printShowDebt\',this.checked)"> Tổng nợ KH</label>' +
     '<label class="flex gap-2" style="font-size:12.5px;cursor:pointer"><input type="checkbox"' + (f.printShowWords ? " checked" : "") + ' onchange="setFilter(\'printShowWords\',this.checked)"> Đọc số thành chữ</label>' +
+    (f.printType === "invoice" ? '<button class="btn btn-sm" onclick="openPrintInvoiceEditor()">Chỉnh sửa phiếu</button>' : '') +
     '<button class="btn btn-primary btn-sm ml-auto" onclick="window.print()">' + ICONS.print + 'In / Lưu PDF</button>' +
   '</div></div>';
 
@@ -2223,47 +2274,48 @@ function viewPrint(M) {
   if (f.printType === "invoice") {
     var invRow = M.invRows.find(function(r) { return r.id === f.printInvId; }) || M.invRows[M.invRows.length - 1];
     if (!invRow) return ctrl + '<div class="card">Chưa có hóa đơn để in.</div>';
-    var cust = M.custMap[invRow.customerId] || { name: invRow.customerName, address: "", phone: "" };
-    var cs = M.custStats[invRow.customerId] || { remaining: 0 };
-    var parts = (invRow.date || todayStr()).split("-");
-    var priorDebt = f.printShowDebt ? Math.max(0, (cs.remaining || 0) - (invRow.remaining || 0)) : 0;
-    var payable = Math.max(0, (invRow.remaining || 0) + priorDebt);
+    var d = printInvoiceModel(M);
+    var cust = {id:invRow.customerId,name:d.customer,address:d.address,phone:d.phone};
+    var parts = d.date.split("-");
+    var priorDebt = f.printShowDebt ? d.debt : 0;
+    var goods = d.items.reduce(function(sum,it){return sum+(Number(it.qty)||0)*(Number(it.price)||0);},0);
+    var payable = Math.max(0, goods - d.paid + priorDebt);
     var qrAmt = Math.round(payable);
-    var qrUrl = "https://img.vietqr.io/image/" + encodeURIComponent(co.bankBin || "970403") + "-" + encodeURIComponent(co.bankAccount) + "-compact2.png?amount=" + qrAmt + "&addInfo=" + encodeURIComponent(cust.id + " thanh toan " + invRow.id) + "&accountName=" + encodeURIComponent(co.accountOwner || "");
+    var qrUrl = "https://img.vietqr.io/image/" + encodeURIComponent(co.bankBin || "970403") + "-" + encodeURIComponent(co.bankAccount) + "-compact2.png?amount=" + qrAmt + "&addInfo=" + encodeURIComponent(cust.id + " thanh toan " + d.number) + "&accountName=" + encodeURIComponent(co.accountOwner || "");
 
     sheet = '<div class="print-sheet' + (f.printSize === "a5" ? " a5" : "") + '">' +
       '<div class="ps-head">' +
-        '<div><h1>' + esc(co.name) + '</h1>' +
-        '<div><i>' + esc(co.tagline) + '</i></div>' +
-        '<div>Đ/C: ' + esc(co.address) + '</div>' +
-        '<div>ĐT: <b>' + esc(co.phone) + '</b></div>' +
+        '<div><h1>' + esc(d.company) + '</h1>' +
+        '<div><i>' + esc(d.tagline) + '</i></div>' +
+        '<div>Đ/C: ' + esc(d.companyAddress) + '</div>' +
+        '<div>ĐT: <b>' + esc(d.companyPhone) + '</b></div>' +
         '<div>STK: <b>' + esc(co.bankAccount) + '</b> — Ngân hàng ' + esc(co.bankName) + '</div></div>' +
         (f.printShowQR && qrAmt > 0 ? '<div style="text-align:center"><img class="ps-qr" src="' + qrUrl + '" alt="VietQR" onerror="this.parentNode.style.display=\'none\'"><div style="font-size:10px;color:#444">Quét QR chuyển khoản</div></div>' : '') +
       '</div>' +
-      '<div class="ps-title">PHIẾU XUẤT KHO BÁN HÀNG</div>' +
-      '<div class="ps-meta">Số phiếu: <b>' + esc(invRow.id) + '</b> • Ngày ' + (parts[2] || "__") + ' tháng ' + (parts[1] || "__") + ' năm ' + (parts[0] || "____") + '</div>' +
+      '<div class="ps-title">' + esc(d.title) + '</div>' +
+      '<div class="ps-meta">Số phiếu: <b>' + esc(d.number) + '</b> • Ngày ' + (parts[2] || "__") + ' tháng ' + (parts[1] || "__") + ' năm ' + (parts[0] || "____") + '</div>' +
       '<div style="margin-bottom:8px">' +
         '<div>Tên khách hàng: <b>' + esc(cust.name) + '</b></div>' +
         '<div>Địa chỉ: ' + esc(cust.address || "................................................") + '</div>' +
-        '<div>Điện thoại: ' + esc(cust.phone || "............................") + (invRow.dueDate ? ' &nbsp;&nbsp;|&nbsp;&nbsp; Hạn thanh toán: <b>' + fmtDate(invRow.dueDate) + '</b>' : '') + '</div>' +
+        '<div>Điện thoại: ' + esc(cust.phone || "............................") + (d.dueDate ? ' &nbsp;&nbsp;|&nbsp;&nbsp; Hạn thanh toán: <b>' + fmtDate(d.dueDate) + '</b>' : '') + '</div>' +
       '</div>' +
       '<table><thead><tr><th style="width:38px">STT</th><th>TÊN HÀNG</th><th style="width:74px">ĐVT</th><th style="width:62px">SL</th><th style="width:105px">ĐƠN GIÁ (VAT)</th><th style="width:115px">THÀNH TIỀN</th></tr></thead><tbody>' +
-        (invRow.raw.items || []).map(function(it, i) {
+        d.items.map(function(it, i) {
           var lineT = (Number(it.qty) || 0) * (Number(it.price) || 0);
           return '<tr><td class="text-center">' + (i + 1) + '</td><td>' + esc(it.spName) + (it.note && it.note !== "Đã Giao" ? ' <i>(' + esc(it.note) + ')</i>' : '') + '</td><td class="text-center">' + esc(it.unit) + '</td><td class="text-right num">' + fmtNum(it.qty) + '</td><td class="text-right num">' + (it.price > 0 ? fmtNum(it.price) : "Tặng") + '</td><td class="text-right num">' + (lineT > 0 ? fmtNum(lineT) : "0") + '</td></tr>';
         }).join("") +
-        '<tr><td colspan="2" class="text-center"><b>TIỀN HÀNG</b></td><td colspan="4" class="text-right num"><b>' + fmtMoney(invRow.total) + '</b></td></tr>' +
+        '<tr><td colspan="2" class="text-center"><b>TIỀN HÀNG</b></td><td colspan="4" class="text-right num"><b>' + fmtMoney(goods) + '</b></td></tr>' +
         '<tr><td colspan="2" class="text-center"><b>CÔNG NỢ</b></td><td colspan="4" class="text-right num"><b>' + fmtMoney(priorDebt) + '</b></td></tr>' +
-        (invRow.totalPaid > 0 ? '<tr><td colspan="2" class="text-center">ĐÃ THANH TOÁN</td><td colspan="4" class="text-right num">' + fmtMoney(invRow.totalPaid) + '</td></tr>' : '') +
+        (d.paid > 0 ? '<tr><td colspan="2" class="text-center">ĐÃ THANH TOÁN</td><td colspan="4" class="text-right num">' + fmtMoney(d.paid) + '</td></tr>' : '') +
         '<tr><td colspan="2" class="text-center"><b>TỔNG CỘNG</b></td><td colspan="4" class="text-right num"><b>' + fmtMoney(payable) + '</b></td></tr>' +
       '</tbody></table>' +
       (f.printShowWords ? '<div style="margin:8px 0"><b>Bằng chữ:</b> <i>' + esc(docSoTien(payable)) + '</i></div>' : '') +
-      '<div style="text-align:right;font-style:italic;margin-top:8px">Cần Thơ, ngày ' + (parts[2] || "__") + ' tháng ' + (parts[1] || "__") + ' năm ' + (parts[0] || "____") + '</div>' +
+      '<div style="text-align:right;font-style:italic;margin-top:8px">' + esc(d.place) + ', ngày ' + (parts[2] || "__") + ' tháng ' + (parts[1] || "__") + ' năm ' + (parts[0] || "____") + '</div>' +
       '<div class="ps-sign">' +
-        '<div><b>Khách hàng</b><div class="ps-sign-space"></div><div>(Ký, ghi rõ họ tên)</div></div>' +
-        '<div><b>NV Giao hàng</b><div class="ps-sign-space"></div><div>&nbsp;</div></div>' +
-        '<div><b>Thủ kho</b><div class="ps-sign-space"></div><div><b>Lê Thành Đạt</b></div></div>' +
-        '<div><b>Người lập phiếu</b><div class="ps-sign-space"></div><div>&nbsp;</div></div>' +
+        '<div><b>Khách hàng</b><div class="ps-sign-space"></div><div>' + esc(d.signer || '(Ký, ghi rõ họ tên)') + '</div></div>' +
+        '<div><b>NV Giao hàng</b><div class="ps-sign-space"></div><div><b>' + esc(d.deliverer) + '</b></div></div>' +
+        '<div><b>Thủ kho</b><div class="ps-sign-space"></div><div><b>' + esc(d.keeper) + '</b></div></div>' +
+        '<div><b>Người lập phiếu</b><div class="ps-sign-space"></div><div><b>' + esc(d.creator) + '</b></div></div>' +
       '</div></div>';
   } else {
     var custS = M.custMap[f.printCustId] || state.db.customers[0];
