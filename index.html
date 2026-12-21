@@ -671,6 +671,20 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 85%, var(--emer
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GP &amp; RIO">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#101a2d">
+<style>
+@media screen and (max-width:820px) {
+  .topbar { padding-top: max(12px, env(safe-area-inset-top)); }
+  .sidebar-foot { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
+  .content { padding-bottom: max(44px, calc(env(safe-area-inset-bottom) + 20px)); }
+  .input, .select, .textarea, input[type="text"], input[type="number"], input[type="date"], select, textarea { font-size:16px; }
+}
+</style>
 </head>
 <body class="notranslate">
 <div class="app">
@@ -3058,6 +3072,13 @@ document.addEventListener("keydown", function(e) {
   state.db = loadDB();
   render();
 })();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function() {
+    navigator.serviceWorker.register("./sw.js").catch(function(e){console.warn("PWA registration",e);});
+  });
+}
 </script>
 </body>
 </html>
