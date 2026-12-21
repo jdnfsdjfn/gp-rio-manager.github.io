@@ -2909,7 +2909,7 @@ function exportCSV(kind) {
     headers = ["MaKH","TenKH","NguoiLienHe","SDT","DiaChi","KhuVuc","HanMuc","GhiChu"];
     state.db.customers.forEach(function(c) { rows.push([c.id, c.name, c.contact, c.phone, c.address, c.area, c.limit||0, c.note]); });
   }
-  var csv = "\uFEFF" + headers.map(csvCell).join(",") + "\r\n" + rows.map(function(r) { return r.map(csvCell).join(","); }).join("\r\n");
+  var csv = "\uFEFFsep=,\r\n" + headers.map(csvCell).join(",") + "\r\n" + rows.map(function(r) { return r.map(csvCell).join(","); }).join("\r\n");
   downloadBlob(csv, name, "text/csv;charset=utf-8");
   toast("Đã xuất file " + name);
 }
