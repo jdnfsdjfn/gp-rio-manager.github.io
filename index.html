@@ -655,6 +655,20 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 85%, var(--emer
   .page-title { font-size: 16px; }
 }
 
+
+@media print {
+  .print-sheet .ps-sign.ps-sign-invoice {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100%;
+    align-items: start;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .ps-sign-invoice > div { min-width: 0; text-align: center; overflow-wrap: break-word; }
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
@@ -2312,7 +2326,7 @@ function viewPrint(M) {
       '</tbody></table>' +
       (f.printShowWords ? '<div style="margin:8px 0"><b>Bằng chữ:</b> <i>' + esc(docSoTien(payable)) + '</i></div>' : '') +
       '<div style="text-align:right;font-style:italic;margin-top:8px">' + esc(d.place) + ', ngày ' + (parts[2] || "__") + ' tháng ' + (parts[1] || "__") + ' năm ' + (parts[0] || "____") + '</div>' +
-      '<div class="ps-sign">' +
+      '<div class="ps-sign ps-sign-invoice">' +
         '<div><b>Khách hàng</b><div class="ps-sign-space"></div><div>' + esc(d.signer || '(Ký, ghi rõ họ tên)') + '</div></div>' +
         '<div><b>NV Giao hàng</b><div class="ps-sign-space"></div><div><b>' + esc(d.deliverer) + '</b></div></div>' +
         '<div><b>Thủ kho</b><div class="ps-sign-space"></div><div><b>' + esc(d.keeper) + '</b></div></div>' +
