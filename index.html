@@ -2393,8 +2393,12 @@ function viewSettings(M) {
     '</div>' +
     '<div class="flex" style="flex-direction:column;align-items:stretch;gap:14px">' +
       '<div class="card">' +
+        '<div class="card-title mb-3">Đồng bộ máy tính &amp; iPhone</div>' +
+        '<p class="text-muted mb-3" id="gp-sync-status">Chưa cấu hình đồng bộ</p>' +
+        '<div class="flex gap-2 flex-wrap"><button class="btn btn-primary" onclick="if(window.gpSync)gpSync.open();else toast(\'Đồng bộ chưa tải được\',\'err\')">Thiết lập / Đăng nhập</button><button class="btn" onclick="if(window.gpSync)gpSync.now()">Đồng bộ ngay</button></div>' +
+      '</div><div class="card">' +
         '<div class="card-title mb-3">Sao Lưu &amp; Khôi Phục (JSON)</div>' +
-        '<p class="text-muted mb-3" style="font-size:12.5px">Dữ liệu được lưu tự động trên trình duyệt máy này (<code>localStorage</code>). Trước khi đổi máy hoặc xóa cache trình duyệt, hãy bấm <b>Tải Backup JSON</b> để lưu an toàn.</p>' +
+        '<p class="text-muted mb-3" style="font-size:12.5px">Dữ liệu được lưu tự động trên máy này (<code>localStorage</code>), và đồng bộ cloud nếu đã kết nối. Trước khi đổi máy hoặc xóa cache trình duyệt, hãy bấm <b>Tải Backup JSON</b> để lưu an toàn.</p>' +
         '<div class="flex gap-2 flex-wrap">' +
           '<button class="btn btn-blue" onclick="exportJSON()">' + ICONS.download + 'Tải Backup JSON</button>' +
           '<label class="btn" style="cursor:pointer">Khôi phục từ JSON<input type="file" accept=".json" style="display:none" onchange="importJSONFile(this)"></label>' +
@@ -3073,6 +3077,8 @@ document.addEventListener("keydown", function(e) {
   render();
 })();
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="./sync.js"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function() {
