@@ -656,6 +656,7 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 85%, var(--emer
 }
 
 </style>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 </head>
 <body class="notranslate">
 <div class="app">
@@ -1224,7 +1225,7 @@ var NAV_ITEMS = [
   { group: "Báo cáo & In ấn" },
   { id: "reports", label: "Báo Cáo & Chi Phí", title: "Báo Cáo Lợi Nhuận & Chi Phí HĐKD", sub: "Phân tích lãi gộp theo sản phẩm, theo tháng & sổ chi phí" },
   { id: "print", label: "In Phiếu Xuất Kho", title: "In Phiếu Xuất Kho / Sao Kê", sub: "Mẫu in chuẩn Công ty TNHH Xuân Trường Land kèm QR Sacombank" },
-  { id: "settings", label: "Dữ Liệu & Cài Đặt", title: "Cài Đặt & Sao Lưu Dữ Liệu", sub: "Thông tin công ty, xuất CSV/JSON, khôi phục & reset" }
+  { id: "settings", label: "Dữ Liệu & Cài Đặt", title: "Cài Đặt & Sao Lưu Dữ Liệu", sub: "Thông tin công ty, xuất Excel/JSON, khôi phục & reset" }
 ];
 
 function goTab(tab, opts) {
@@ -1519,7 +1520,7 @@ function viewSales(M) {
       optSel("debtDesc", "Nợ cao nhất", f.salesSort) +
       optSel("valDesc", "Giá trị cao nhất", f.salesSort) +
     '</select>' +
-    '<button class="btn btn-sm" onclick="exportCSV(\'sales\')">' + ICONS.download + 'CSV</button>' +
+    '<button class="btn btn-sm" onclick="exportExcel(\'sales\')">' + ICONS.download + 'Excel</button>' +
   '</div>';
 
   html += '<div class="row-summary">' +
@@ -1597,7 +1598,7 @@ function viewCollections(M) {
       optSel("Chuyển khoản", "Chuyển khoản", f.collMethod) +
       optSel("Tiền mặt", "Tiền mặt", f.collMethod) +
     '</select>' +
-    '<button class="btn btn-sm" onclick="exportCSV(\'collections\')">' + ICONS.download + 'CSV</button>' +
+    '<button class="btn btn-sm" onclick="exportExcel(\'collections\')">' + ICONS.download + 'Excel</button>' +
   '</div>';
 
   html += '<div class="row-summary">' +
@@ -1642,7 +1643,7 @@ function viewDebt(M) {
       '<button class="subtab' + (st === "aging" ? " active" : "") + '" onclick="setSubTab(\'debt\',\'aging\')">Phân tích tuổi nợ</button>' +
       '<button class="subtab' + (st === "ledger" ? " active" : "") + '" onclick="setSubTab(\'debt\',\'ledger\')">Sao kê chi tiết KH</button>' +
     '</div>' +
-    '<button class="btn btn-sm ml-auto" onclick="exportCSV(\'debt\')">' + ICONS.download + 'Xuất CSV Công nợ</button>' +
+    '<button class="btn btn-sm ml-auto" onclick="exportExcel(\'debt\')">' + ICONS.download + 'Xuất Excel Công nợ</button>' +
   '</div>';
 
   if (st === "aging") return head + renderDebtAging(M);
@@ -1864,7 +1865,7 @@ function viewImports(M) {
       optSel("gift", "Hàng tặng 0đ", f.impFilter) +
       optSel("anomaly", "Chưa chuẩn mã SP", f.impFilter) +
     '</select>' +
-    '<button class="btn btn-sm" onclick="exportCSV(\'imports\')">' + ICONS.download + 'CSV</button>' +
+    '<button class="btn btn-sm" onclick="exportExcel(\'imports\')">' + ICONS.download + 'Excel</button>' +
   '</div>';
 
   html += '<div class="row-summary">' +
@@ -1953,7 +1954,7 @@ function viewInventory(M) {
       '<button class="chip' + (f.invFilter === "gift" ? " active" : "") + '" onclick="setFilter(\'invFilter\',\'gift\')">Hàng tặng</button>' +
       '<button class="chip' + (f.invFilter === "nocost" ? " active" : "") + '" onclick="setFilter(\'invFilter\',\'nocost\')">Thiếu giá vốn</button>' +
     '</div>' +
-    '<button class="btn btn-sm ml-auto" onclick="exportCSV(\'inventory\')">' + ICONS.download + 'CSV</button>' +
+    '<button class="btn btn-sm ml-auto" onclick="exportExcel(\'inventory\')">' + ICONS.download + 'Excel</button>' +
   '</div>';
 
   html += '<div class="row-summary">' +
@@ -2025,7 +2026,7 @@ function renderProducts(M) {
       '<button class="chip' + (f.prodFilter === "gift" ? " active" : "") + '" onclick="setFilter(\'prodFilter\',\'gift\')">Hàng tặng</button>' +
       '<button class="chip' + (f.prodFilter === "nocost" ? " active" : "") + '" onclick="setFilter(\'prodFilter\',\'nocost\')">Thiếu giá vốn</button>' +
     '</div>' +
-    '<button class="btn btn-sm ml-auto" onclick="exportCSV(\'products\')">' + ICONS.download + 'CSV</button>' +
+    '<button class="btn btn-sm ml-auto" onclick="exportExcel(\'products\')">' + ICONS.download + 'Excel</button>' +
   '</div>';
   html += '<div class="table-wrap"><table><thead><tr>' +
     '<th>Mã SP</th><th>Tên sản phẩm</th><th>ĐVT</th><th class="text-right">Giá nhập DM</th><th class="text-right">Giá BQ kho</th><th class="text-right">Giá bán gần nhất</th><th>Ghi chú</th><th class="text-right">Thao tác</th></tr></thead><tbody>';
@@ -2063,7 +2064,7 @@ function renderCustomers(M) {
       optSel("all", "Tất cả khu vực", f.custArea) +
       areas.map(function(a) { return optSel(a, a, f.custArea); }).join("") +
     '</select>' +
-    '<button class="btn btn-sm ml-auto" onclick="exportCSV(\'customers\')">' + ICONS.download + 'CSV</button>' +
+    '<button class="btn btn-sm ml-auto" onclick="exportExcel(\'customers\')">' + ICONS.download + 'Excel</button>' +
   '</div>';
   html += '<div class="table-wrap"><table><thead><tr>' +
     '<th>Mã KH</th><th>Tên khách hàng / Đơn vị</th><th>Liên hệ &amp; SĐT</th><th>Địa chỉ</th><th>Khu vực</th><th class="text-right">Hạn mức</th><th class="text-right">Nợ hiện tại</th><th class="text-right">Thao tác</th></tr></thead><tbody>';
@@ -2187,7 +2188,7 @@ function renderExpenses(M) {
   var rows = state.db.expenses.slice().sort(function(a, b) { return (b.date || "").localeCompare(a.date || ""); });
   var total = rows.reduce(function(a, b) { return a + (Number(b.amount) || 0); }, 0);
   var html = '<div class="row-summary"><span>Tổng khoản chi: <b>' + rows.length + '</b></span><span>Tổng chi phí HĐKD: <b class="text-amber num">' + fmtMoney(total) + '</b></span>' +
-    '<button class="btn btn-sm ml-auto" onclick="exportCSV(\'expenses\')">' + ICONS.download + 'CSV</button></div>';
+    '<button class="btn btn-sm ml-auto" onclick="exportExcel(\'expenses\')">' + ICONS.download + 'Excel</button></div>';
   html += '<div class="table-wrap"><table><thead><tr><th>Mã</th><th>Ngày</th><th>Nội dung</th><th>Phân loại</th><th class="text-right">Số tiền</th><th>Ghi chú</th><th class="text-right">Thao tác</th></tr></thead><tbody>' +
     (rows.length ? rows.map(function(ex) {
       return '<tr><td class="mono">' + esc(ex.id) + '</td><td class="num">' + fmtDate(ex.date) + '</td><td class="fw-600">' + esc(ex.content) + '</td><td><span class="badge b-gray">' + esc(ex.category || "Khác") + '</span></td><td class="text-right num fw-700 text-amber">' + fmtMoney(ex.amount) + '</td><td class="text-muted">' + esc(ex.note || "") + '</td><td class="text-right"><div class="flex gap-2" style="justify-content:flex-end"><button class="icon-btn" onclick="openExpenseModal(\'' + esc(ex.id) + '\')">' + ICONS.edit + '</button><button class="icon-btn danger" onclick="deleteExpense(\'' + esc(ex.id) + '\')">' + ICONS.trash + '</button></div></td></tr>';
@@ -2372,16 +2373,16 @@ function viewSettings(M) {
         '</div>' +
       '</div>' +
       '<div class="card">' +
-        '<div class="card-title mb-3">Xuất File CSV (mở chuẩn Excel tiếng Việt)</div>' +
+        '<div class="card-title mb-3">Xuất Excel (.xlsx) — báo cáo có định dạng</div>' +
         '<div class="flex gap-2 flex-wrap">' +
-          '<button class="btn btn-sm" onclick="exportCSV(\'sales\')">Sổ bán hàng</button>' +
-          '<button class="btn btn-sm" onclick="exportCSV(\'collections\')">Phiếu thu nợ</button>' +
-          '<button class="btn btn-sm" onclick="exportCSV(\'debt\')">Tổng hợp công nợ</button>' +
-          '<button class="btn btn-sm" onclick="exportCSV(\'imports\')">Nhập hàng</button>' +
-          '<button class="btn btn-sm" onclick="exportCSV(\'inventory\')">Tồn kho</button>' +
-          '<button class="btn btn-sm" onclick="exportCSV(\'expenses\')">Chi phí HĐKD</button>' +
-          '<button class="btn btn-sm" onclick="exportCSV(\'products\')">DM Sản phẩm</button>' +
-          '<button class="btn btn-sm" onclick="exportCSV(\'customers\')">DM Khách hàng</button>' +
+          '<button class="btn btn-sm" onclick="exportExcel(\'sales\')">Sổ bán hàng</button>' +
+          '<button class="btn btn-sm" onclick="exportExcel(\'collections\')">Phiếu thu nợ</button>' +
+          '<button class="btn btn-sm" onclick="exportExcel(\'debt\')">Tổng hợp công nợ</button>' +
+          '<button class="btn btn-sm" onclick="exportExcel(\'imports\')">Nhập hàng</button>' +
+          '<button class="btn btn-sm" onclick="exportExcel(\'inventory\')">Tồn kho</button>' +
+          '<button class="btn btn-sm" onclick="exportExcel(\'expenses\')">Chi phí HĐKD</button>' +
+          '<button class="btn btn-sm" onclick="exportExcel(\'products\')">DM Sản phẩm</button>' +
+          '<button class="btn btn-sm" onclick="exportExcel(\'customers\')">DM Khách hàng</button>' +
         '</div>' +
       '</div>' +
       '<div class="card" style="border-color:rgba(239,68,68,0.35)">' +
@@ -2922,9 +2923,70 @@ function csvCell(v) {
   if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
   return s;
 }
-function exportCSV(kind) {
+
+var excelHeaders = {
+ MaHD:"Mã hóa đơn",NgayHD:"Ngày hóa đơn",MaKH:"Mã khách hàng",TenKH:"Tên khách hàng",MaSP:"Mã sản phẩm",TenSP:"Tên sản phẩm",DVT:"Đơn vị tính",SoLuong:"Số lượng",DonGiaBan:"Đơn giá bán",ThanhTien:"Thành tiền",GhiChuDong:"Ghi chú hàng",ThanhToanTrucTiep:"Thanh toán trực tiếp",HanTT:"Hạn thanh toán",TrangThaiHD:"Trạng thái hóa đơn",
+ MaPT:"Mã phiếu thu",NgayThu:"Ngày thu",SoTienThu:"Số tiền thu",HinhThuc:"Hình thức",GhiChu:"Ghi chú",KhuVuc:"Khu vực",SoHD:"Số hóa đơn",TongMua:"Tổng mua",DaThu:"Đã thu",ConNo:"Còn nợ",NoQuaHan:"Nợ quá hạn",HanMuc:"Hạn mức",
+ MaPN:"Mã phiếu nhập",NgayNhap:"Ngày nhập",DonGiaNhap:"Đơn giá nhập",NhaCungCap:"Nhà cung cấp",TonDau:"Tồn đầu kỳ",Nhap:"Nhập",Xuat:"Xuất",TonCuoi:"Tồn cuối kỳ",TonToiThieu:"Tồn tối thiểu",GiaVonBQ:"Giá vốn bình quân",GiaTriTon:"Giá trị tồn",TrangThai:"Trạng thái",
+ MaCP:"Mã chi phí",Ngay:"Ngày",NoiDung:"Nội dung",PhanLoai:"Phân loại",SoTien:"Số tiền",GiaNhapDM:"Giá nhập danh mục",GiaBanDM:"Giá bán danh mục",NguoiLienHe:"Người liên hệ",SDT:"Số điện thoại",DiaChi:"Địa chỉ"
+};
+var excelSheetNames={sales:"Sổ bán hàng",collections:"Phiếu thu nợ",debt:"Công nợ",imports:"Nhập hàng",inventory:"Tồn kho",expenses:"Chi phí",products:"Sản phẩm",customers:"Khách hàng"};
+function writeExcelReport(kind,headers,rows,name) {
+  if(typeof ExcelJS==="undefined") { toast("Không tải được thư viện Excel. Kiểm tra kết nối mạng và tải lại trang.","err"); return; }
+  var book=new ExcelJS.Workbook();
+  var sheet=book.addWorksheet(excelSheetNames[kind]||"Báo cáo",{views:[{state:"frozen",ySplit:1}]});
+  var dates=new Set(["NgayHD","NgayThu","NgayNhap","Ngay","HanTT"]);
+  var money=new Set(["DonGiaBan","ThanhTien","ThanhToanTrucTiep","SoTienThu","TongMua","DaThu","ConNo","NoQuaHan","HanMuc","DonGiaNhap","GiaVonBQ","GiaTriTon","SoTien","GiaNhapDM","GiaBanDM"]);
+  var counts=new Set(["SoLuong","SoHD","TonDau","Nhap","Xuat","TonCuoi","TonToiThieu"]);
+  var labels=headers.map(function(h){return excelHeaders[h]||h;});
+  sheet.addRow(labels);
+  rows.forEach(function(row){
+    sheet.addRow(headers.map(function(h,i){
+      var v=row[i];
+      if(v===null||v===undefined||v==="")return null;
+      if(dates.has(h)&&/^\d{4}-\d{2}-\d{2}$/.test(String(v))){
+        var p=String(v).split("-").map(Number);
+        var d=new Date(Date.UTC(p[0],p[1]-1,p[2]));
+        if(!isNaN(d.getTime()))return d;
+      }
+      if((money.has(h)||counts.has(h))&&Number.isFinite(Number(v)))return Number(v);
+      return String(v);
+    }));
+  });
+  var border={style:"thin",color:{argb:"FFDCE5EE"}};
+  headers.forEach(function(h,i){
+    var col=sheet.getColumn(i+1);
+    var widest=labels[i].length+3;
+    rows.forEach(function(r){var v=r[i];widest=Math.max(widest,String(v==null?"":v).length+3);});
+    col.width=Math.min(55,Math.max(money.has(h)?21:dates.has(h)?17:12,widest));
+    if(dates.has(h))col.numFmt="dd/mm/yyyy";
+    if(money.has(h))col.numFmt='#,##0" ₫"';
+    if(counts.has(h))col.numFmt="#,##0.##";
+  });
+  sheet.eachRow(function(row,n){
+    row.height=n===1?32:24;
+    row.eachCell({includeEmpty:true},function(cell){
+      cell.border={top:border,left:border,bottom:border,right:border};
+      cell.font={name:"Calibri",size:11,color:{argb:n===1?"FFFFFFFF":"FF172B42"},bold:n===1};
+      cell.fill={type:"pattern",pattern:"solid",fgColor:{argb:n===1?"FF116B60":n%2===0?"FFF0F7F6":"FFFFFFFF"}};
+      cell.alignment={vertical:"middle",wrapText:true,horizontal:n===1?"center":typeof cell.value==="number"?"right":cell.value instanceof Date?"center":"left"};
+    });
+    if(n>1){
+      var lines=1;
+      row.eachCell(function(cell,i){if(typeof cell.value==="string")lines=Math.max(lines,Math.ceil(cell.value.length/Math.max(8,sheet.getColumn(i).width-4)));});
+      row.height=Math.min(90,Math.max(24,lines*15+7));
+    }
+  });
+  if(headers.length)sheet.autoFilter={from:{row:1,column:1},to:{row:Math.max(1,sheet.rowCount),column:headers.length}};
+  book.xlsx.writeBuffer().then(function(buffer){
+    downloadBlob(buffer,name,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    toast("Đã xuất file "+name);
+  }).catch(function(e){toast("Lỗi xuất Excel: "+e.message,"err");});
+}
+
+function exportExcel(kind) {
   var M = lastMetrics || computeMetrics();
-  var headers = [], rows = [], name = "GP_RIO_" + kind + "_" + todayStr() + ".csv";
+  var headers = [], rows = [], name = "GP_RIO_" + kind + "_" + todayStr() + ".xlsx";
   if (kind === "sales") {
     headers = ["MaHD","NgayHD","MaKH","TenKH","MaSP","TenSP","DVT","SoLuong","DonGiaBan","ThanhTien","GhiChuDong","ThanhToanTrucTiep","HanTT","TrangThaiHD"];
     M.invRows.forEach(function(r) {
@@ -2963,9 +3025,7 @@ function exportCSV(kind) {
     headers = ["MaKH","TenKH","NguoiLienHe","SDT","DiaChi","KhuVuc","HanMuc","GhiChu"];
     state.db.customers.forEach(function(c) { rows.push([c.id, c.name, c.contact, c.phone, c.address, c.area, c.limit||0, c.note]); });
   }
-  var csv = "\uFEFFsep=,\r\n" + headers.map(csvCell).join(",") + "\r\n" + rows.map(function(r) { return r.map(csvCell).join(","); }).join("\r\n");
-  downloadBlob(csv, name, "text/csv;charset=utf-8");
-  toast("Đã xuất file " + name);
+  writeExcelReport(kind, headers, rows, name);
 }
 function resetToSeed() {
   if (!confirm("Bạn CHẮC CHẮN muốn reset toàn bộ dữ liệu về bản Excel gốc? Mọi hóa đơn/phiếu thu mới thêm sẽ bị xóa!")) return;
