@@ -10,8 +10,8 @@
   "theme_color": "#101a2d",
   "icons": [
     {
-      "src": "xt-app-icon.png",
-      "sizes": "192x192",
+      "src": "xt-lubricant-icon-v4.png",
+      "sizes": "1248x1248",
       "type": "image/png",
       "purpose": "any"
     }
