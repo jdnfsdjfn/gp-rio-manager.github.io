@@ -3,7 +3,8 @@
 "use strict";
 const CFG="gp_rio_sync_config_v1", META="gp_rio_sync_meta_v1", BACKUP="gp_rio_sync_pre_pull_v1";
 let client=null, uid=null, meta=null, busy=false, conflict=false, timer=null;
-let cfg=read(CFG)||{}, msg="Chưa cấu hình đồng bộ";
+const projectDefaults={url:"https://xbwtofrknbshbxyrezae.supabase.co",key:"sb_publishable_OVonEYg9VqNH0SZ8y6uT7Q_ObcNzMXl"};
+let cfg=Object.assign({},projectDefaults,read(CFG)||{}), msg="Chưa đăng nhập đồng bộ";
 function read(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}}
 function put(k,v){localStorage.setItem(k,JSON.stringify(v));}
 function snapshot(){return JSON.stringify(state.db);}
