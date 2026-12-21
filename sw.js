@@ -1,4 +1,4 @@
-const CACHE = "gp-rio-app-v2";
+const CACHE = "gp-rio-app-v3";
 const ROOT = new URL("./",self.location.href).href;
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([ROOT,new URL("manifest.webmanifest",ROOT).href,new URL("xt-app-icon.png",ROOT).href])).then(()=>self.skipWaiting()));
@@ -17,6 +17,9 @@ self.addEventListener("fetch",event=>{
       return response;
     }).catch(()=>caches.match(ROOT).then(r=>r||Response.error())));
   }else if(/(?:manifest\.webmanifest|xt-app-icon\.png)$/.test(url.pathname)){
-    event.respondWith(caches.match(req).then(r=>r||fetch(req)));
+    event.respondWith(fetch(req).then(response=>{
+      if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(c=>c.put(req,copy)));}
+      return response;
+    }).catch(()=>caches.match(req).then(r=>r||Response.error())));
   }
 });
