@@ -1,25 +1,7 @@
-const CACHE = "gp-rio-app-v4";
-const ROOT = new URL("./",self.location.href).href;
-self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll([ROOT,new URL("manifest.webmanifest",ROOT).href,new URL("xt-lubricant-icon-v4.png",ROOT).href])).then(()=>self.skipWaiting()));
-});
-self.addEventListener("activate",event=>{
-  event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("gp-rio-app-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
-});
-self.addEventListener("fetch",event=>{
-  const req=event.request, url=new URL(req.url);
-  if(req.method!=="GET"||url.origin!==self.location.origin||!url.href.startsWith(ROOT))return;
-  if(req.mode==="navigate"){
-    event.respondWith(fetch(req).then(response=>{
-      if(response.ok && response.headers.get("content-type")?.includes("text/html")){
-        const copy=response.clone(); event.waitUntil(caches.open(CACHE).then(c=>c.put(ROOT,copy)));
-      }
-      return response;
-    }).catch(()=>caches.match(ROOT).then(r=>r||Response.error())));
-  }else if(/(?:manifest\.webmanifest|xt-lubricant-icon-v4\.png)$/.test(url.pathname)){
-    event.respondWith(fetch(req).then(response=>{
-      if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(c=>c.put(req,copy)));}
-      return response;
-    }).catch(()=>caches.match(req).then(r=>r||Response.error())));
-  }
-});
+const CACHE="gp-rio-app-v5";const ROOT=new URL("./",self.location.href).href;
+const urls=["","viewer.html","manifest.webmanifest","viewer.webmanifest","xt-lubricant-icon-v4.png"].map(x=>new URL(x,ROOT).href);
+self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(urls)).then(()=>self.skipWaiting())));
+self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("gp-rio-app-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
+self.addEventListener("fetch",e=>{const req=e.request,u=new URL(req.url);if(req.method!=="GET"||u.origin!==self.location.origin||!u.href.startsWith(ROOT))return;
+const path=u.pathname;let target;if(req.mode==="navigate"){if(path===new URL("viewer.html",ROOT).pathname)target=new URL("viewer.html",ROOT).href;else if(path===new URL(ROOT).pathname||path===new URL("index.html",ROOT).pathname)target=ROOT;else return;}else if(/(?:manifest\.webmanifest|viewer\.webmanifest|xt-lubricant-icon-v4\.png)$/.test(path))target=new URL(path,self.location.origin).href;else return;
+e.respondWith(fetch(req).then(r=>{if(r.ok){const copy=r.clone();e.waitUntil(caches.open(CACHE).then(c=>c.put(target,copy)));}return r;}).catch(()=>caches.match(target).then(r=>r||Response.error())));});

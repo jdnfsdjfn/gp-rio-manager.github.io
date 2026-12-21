@@ -52,7 +52,7 @@ async function tick(manual){
 }
 async function restoreSession(){
  if(!connect())return;
- try{let r=await client.auth.getSession();if(r.error)throw r.error;uid=r.data.session?.user?.id||null;meta=accountMeta();status(uid?(meta?"Đang kiểm tra dữ liệu cloud":"Đã đăng nhập — chọn tải dữ liệu hoặc tạo bản cloud đầu tiên"):"Chưa đăng nhập");if(meta)tick(false);}catch(e){fail(e);}
+ try{let r=await client.auth.getSession();if(r.error)throw r.error;uid=r.data.session?.user?.id||null;if(uid&&uid!=="04b30c6c-2b43-40f3-95fb-79a37da2aa6b"){uid=null;meta=null;await client.auth.signOut({scope:"local"});location.replace("./viewer.html");return;}meta=accountMeta();status(uid?(meta?"Đang kiểm tra dữ liệu cloud":"Đã đăng nhập — chọn tải dữ liệu hoặc tạo bản cloud đầu tiên"):"Chưa đăng nhập");if(meta)tick(false);}catch(e){fail(e);}
 }
 function open(){
  let body='<p class="text-muted mb-3">Dùng cùng dự án Supabase và cùng tài khoản trên hai thiết bị. Không nhập secret key hoặc service_role key.</p>'+
@@ -74,6 +74,7 @@ async function login(){
    if(!window.supabase)throw Error("Không tải được thư viện Supabase");
    let candidate=(client&&cfg.url===url&&cfg.key===key)?client:window.supabase.createClient(url,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
    let r=await candidate.auth.signInWithPassword({email,password});if(r.error)throw r.error;
+   if(r.data.user.id!=="04b30c6c-2b43-40f3-95fb-79a37da2aa6b"){await candidate.auth.signOut({scope:"local"});location.replace("./viewer.html");return;}
    cfg=next;put(CFG,cfg);client=candidate;uid=r.data.user.id;meta=accountMeta();conflict=false;
    status(meta?"Đã đăng nhập — kiểm tra đồng bộ":"Đã đăng nhập — chọn tạo bản cloud hoặc tải bản cloud");
    toast("Đăng nhập thành công");document.getElementById("gs-pass").value="";
@@ -98,7 +99,8 @@ async function logout(){
  if(!confirm("Đăng xuất đồng bộ? Dữ liệu trên máy vẫn được giữ."))return;
  busy=true;try{let r=await client.auth.signOut({scope:"local"});if(r.error)throw r.error;uid=null;meta=null;conflict=false;status("Đã đăng xuất — dữ liệu lưu trên máy");closeModal();}catch(e){fail(e);}finally{busy=false;}
 }
-window.gpSync={open,login,initCloud,loadCloud,logout,now:()=>tick(true)};
+async function originalSeed(){if(!client||uid!=="04b30c6c-2b43-40f3-95fb-79a37da2aa6b")throw Error("Cần đăng nhập tài khoản Admin");let r=await client.from("gp_rio_original_seed").select("payload").eq("id",1).single();if(r.error)throw r.error;if(!validData(r.data.payload))throw Error("Dữ liệu gốc không hợp lệ");return r.data.payload;}
+window.gpSync={open,login,initCloud,loadCloud,logout,originalSeed,now:()=>tick(true)};
 const previousSave=saveDB;saveDB=function(){previousSave();if(meta&&uid&&!conflict){status("Có thay đổi chờ đồng bộ");clearTimeout(timer);timer=setTimeout(()=>tick(false),800);}};
 const previousRender=render;render=function(){previousRender();draw();};
 setInterval(()=>{if(!document.hidden)tick(false);},15000);

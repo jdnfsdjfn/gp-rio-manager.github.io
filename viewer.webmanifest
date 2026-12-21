@@ -1,0 +1,19 @@
+{
+  "id": "./viewer.html",
+  "name": "GP & RIO — Nhân viên chỉ xem",
+  "short_name": "GP RIO Xem",
+  "lang": "vi",
+  "start_url": "./viewer.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1221",
+  "theme_color": "#101a2d",
+  "icons": [
+    {
+      "src": "./xt-lubricant-icon-v4.png",
+      "sizes": "1248x1248",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
