@@ -2259,9 +2259,9 @@ function viewPrint(M) {
       '<div style="text-align:right;font-style:italic;margin-top:8px">Cần Thơ, ngày ' + (parts[2] || "__") + ' tháng ' + (parts[1] || "__") + ' năm ' + (parts[0] || "____") + '</div>' +
       '<div class="ps-sign">' +
         '<div><b>Khách hàng</b><div class="ps-sign-space"></div><div>(Ký, ghi rõ họ tên)</div></div>' +
-        '<div><b>NV Giao hàng</b><div class="ps-sign-space"></div><div><b>' + esc(co.defaultDeliverer) + '</b></div></div>' +
-        '<div><b>Thủ kho</b><div class="ps-sign-space"></div><div>&nbsp;</div></div>' +
-        '<div><b>Người lập phiếu</b><div class="ps-sign-space"></div><div><b>' + esc(co.defaultCreator) + '</b></div></div>' +
+        '<div><b>NV Giao hàng</b><div class="ps-sign-space"></div><div>&nbsp;</div></div>' +
+        '<div><b>Thủ kho</b><div class="ps-sign-space"></div><div><b>LÊ THÀNH ĐẠT</b></div></div>' +
+        '<div><b>Người lập phiếu</b><div class="ps-sign-space"></div><div>&nbsp;</div></div>' +
       '</div></div>';
   } else {
     var custS = M.custMap[f.printCustId] || state.db.customers[0];
@@ -2282,7 +2282,7 @@ function viewPrint(M) {
         '<tr><td colspan="4" class="text-right"><b>TỔNG CỘNG</b></td><td class="text-right num"><b>' + fmtMoney(csS.totalBuy) + '</b></td><td class="text-right num"><b>' + fmtMoney(csS.totalPaid) + '</b></td><td class="text-right num"><b>' + fmtMoney(csS.remaining) + '</b></td><td></td></tr>' +
       '</tbody></table>' +
       (f.printShowWords ? '<div style="margin:8px 0"><b>Số tiền còn nợ bằng chữ:</b> <i>' + esc(docSoTien(csS.remaining)) + '</i></div>' : '') +
-      '<div class="ps-sign" style="grid-template-columns:repeat(2,1fr)"><div><b>Đại diện khách hàng</b><div class="ps-sign-space"></div></div><div><b>' + esc(co.name) + '</b><div class="ps-sign-space"></div><div><b>' + esc(co.defaultCreator) + '</b></div></div></div></div>';
+      '<div class="ps-sign" style="grid-template-columns:repeat(2,1fr)"><div><b>Đại diện khách hàng</b><div class="ps-sign-space"></div></div><div><b>' + esc(co.name) + '</b><div class="ps-sign-space"></div><div>&nbsp;</div></div></div></div>';
   }
   return ctrl + sheet;
 }
