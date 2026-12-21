@@ -2260,7 +2260,7 @@ function viewPrint(M) {
       '<div class="ps-sign">' +
         '<div><b>Khách hàng</b><div class="ps-sign-space"></div><div>(Ký, ghi rõ họ tên)</div></div>' +
         '<div><b>NV Giao hàng</b><div class="ps-sign-space"></div><div>&nbsp;</div></div>' +
-        '<div><b>Thủ kho</b><div class="ps-sign-space"></div><div><b>LÊ THÀNH ĐẠT</b></div></div>' +
+        '<div><b>Thủ kho</b><div class="ps-sign-space"></div><div><b>Lê Thành Đạt</b></div></div>' +
         '<div><b>Người lập phiếu</b><div class="ps-sign-space"></div><div>&nbsp;</div></div>' +
       '</div></div>';
   } else {
@@ -2270,7 +2270,7 @@ function viewPrint(M) {
     var qrUrlS = "https://img.vietqr.io/image/" + encodeURIComponent(co.bankBin || "970403") + "-" + encodeURIComponent(co.bankAccount) + "-compact2.png?amount=" + Math.max(0, Math.round(csS.remaining)) + "&addInfo=" + encodeURIComponent(custS.id + " thanh toan cong no") + "&accountName=" + encodeURIComponent(co.accountOwner || "");
     sheet = '<div class="print-sheet' + (f.printSize === "a5" ? " a5" : "") + '">' +
       '<div class="ps-head"><div><h1>' + esc(co.name) + '</h1><div><i>' + esc(co.tagline) + '</i></div><div>Đ/C: ' + esc(co.address) + ' • ĐT: <b>' + esc(co.phone) + '</b></div><div>STK: <b>' + esc(co.bankAccount) + '</b> — ' + esc(co.bankName) + '</div></div>' +
-      (f.printShowQR && csS.remaining > 0 ? '<div style="text-align:center"><img class="ps-qr" src="' + qrUrlS + '" alt="VietQR" onerror="this.parentNode.style.display=\'none\'"><div style="font-size:10px">QR trả nợ</div></div>' : '') +
+      (f.printShowQR && csS.remaining > 0 ? '<div style="text-align:center"><img class="ps-qr" src="' + qrUrlS + '" alt="VietQR" onerror="this.parentNode.style.display=\'none\'"><div style="font-size:10px">QR Thanh Toán</div></div>' : '') +
       '</div>' +
       '<div class="ps-title">BẢNG ĐỐI CHIẾU CÔNG NỢ</div>' +
       '<div class="ps-meta">Ngày xuất: ' + fmtDate(todayStr()) + '</div>' +
