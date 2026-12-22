@@ -2315,7 +2315,7 @@ function printInvoiceModel(M) {
     key:r.id, number:r.id, date:r.date || todayStr(), dueDate:r.dueDate || "",
     company:co.name, tagline:co.tagline, companyAddress:co.address, companyPhone:co.phone,
     customer:c.name || r.customerName, address:c.address || "", phone:c.phone || "",
-    deliverer:"", keeper:"Lê Thành Đạt", creator:"", signer:"", title:"PHIẾU XUẤT KHO BÁN HÀNG", place:"Cần Thơ",
+    deliverer:"", keeper:"Lê Thành Đạt", creator:co.defaultCreator || "", signer:"", title:"PHIẾU XUẤT KHO BÁN HÀNG", place:"Cần Thơ",
     debt:Math.max(0,(cs.remaining||0)-(r.remaining||0)), paid:r.totalPaid||0,
     items:deepClone(r.raw.items || [])
   }, printInvoiceEdits[r.id] || {});
