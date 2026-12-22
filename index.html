@@ -694,6 +694,12 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
 }
 @media print{.mobile-game-nav{display:none!important}}
 
+
+.gp-first-run {position:fixed;inset:0;z-index:65;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
+.gp-first-card{width:min(100%,430px);border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:24px;box-shadow:var(--shadow);display:grid;gap:12px;text-align:center;max-height:100%;overflow:auto}
+.gp-first-card img{margin:0 auto;border-radius:16px}.gp-first-card h2{font-size:21px}.gp-first-card p{font-size:13px;color:var(--text-dim);overflow-wrap:anywhere}.gp-first-card form{display:grid;gap:12px;text-align:left}.gp-first-card input{font-size:16px;min-width:0;width:100%}.gp-first-card .btn{min-height:44px;white-space:normal;text-decoration:none}.gp-first-card #gp-first-status{color:var(--amber)}
+@media print{.gp-first-run{display:none!important}}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="manifest" href="./manifest.webmanifest?v=4">
@@ -745,6 +751,23 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
   </div>
 </div>
 
+
+<div id="gp-first-run" class="gp-first-run hidden no-print" role="dialog" aria-modal="true" aria-labelledby="gp-first-title">
+  <div class="gp-first-card">
+    <img src="./xt-lubricant-icon-v4.png" alt="" width="76" height="76">
+    <h2 id="gp-first-title">GP &amp; RIO Manager</h2>
+    <p>Đăng nhập tài khoản Admin để tự động tải dữ liệu đã lưu từ Supabase về điện thoại hoặc máy tính mới.</p>
+    <form id="gp-first-form">
+      <div class="field"><label for="gp-first-email">Email</label><input class="input" id="gp-first-email" type="email" autocomplete="username" required></div>
+      <div class="field"><label for="gp-first-pass">Mật khẩu</label><input class="input" id="gp-first-pass" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary" id="gp-first-submit" type="submit">Đăng nhập &amp; tải dữ liệu</button>
+    </form>
+    <p id="gp-first-status" role="status" aria-live="polite"></p>
+    <button id="gp-first-retry" class="btn" type="button">Thử lại kết nối</button>
+    <button id="gp-first-relogin" class="btn" type="button">Đăng nhập lại</button>
+    <a class="btn" href="./viewer.html">Tài khoản nhân viên — Chỉ xem</a>
+  </div>
+</div>
 <div id="modal-root"></div>
 <div class="chart-tooltip" id="chart-tooltip"></div>
 <div class="toast-wrap" id="toast-wrap"></div>
@@ -3124,7 +3147,7 @@ document.addEventListener("keydown", function(e) {
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="./sync.js"></script>
+<script src="./sync.js?v=6" onerror="document.getElementById('gp-first-run').classList.remove('hidden');document.getElementById('gp-first-status').textContent='Không tải được mã đồng bộ. Mở lại khi có Internet.';document.getElementById('gp-first-submit').disabled=true;document.getElementById('gp-first-retry').onclick=function(){location.reload()};"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function() {

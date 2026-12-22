@@ -1,4 +1,4 @@
-const CACHE="gp-rio-app-v5";const ROOT=new URL("./",self.location.href).href;
+const CACHE="gp-rio-app-v6";const ROOT=new URL("./",self.location.href).href;
 const urls=["","viewer.html","manifest.webmanifest","viewer.webmanifest","xt-lubricant-icon-v4.png"].map(x=>new URL(x,ROOT).href);
 self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(urls)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("gp-rio-app-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
