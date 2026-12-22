@@ -12,8 +12,8 @@ let firstGate=document.getElementById("gp-first-run");
 function read(k){try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}}
 function put(k,v){localStorage.setItem(k,JSON.stringify(v));}
 function snapshot(){return JSON.stringify(state.db);}
-function status(t){msg=t;let el=document.getElementById("gp-sync-status");if(el)el.textContent=t;let first=document.getElementById("gp-first-status");if(first)first.textContent=t;}
-function draw(){let el=document.getElementById("gp-sync-status");if(el)el.textContent=msg;}
+function status(t){msg=t;for(const id of ["gp-sync-status","gp-first-status","gp-cloud-indicator"]){let el=document.getElementById(id);if(el)el.textContent=t;}let b=document.getElementById("gp-review-btn");if(b)b.classList.toggle("hidden",!reviewPlan);}
+function draw(){status(msg);}
 function validData(d){return d&&d.company&&["products","customers","invoices","imports","collections","expenses"].every(k=>Array.isArray(d[k]));}
 function keyValid(k){if(k.startsWith("sb_publishable_"))return true;try{let p=k.split(".")[1];return JSON.parse(atob(p.replace(/-/g,"+").replace(/_/g,"/"))).role==="anon";}catch(e){return false;}}
 function connect(){
@@ -24,14 +24,115 @@ function connect(){
 }
 function accountMeta(){let m=read(META);return m&&m.uid===uid&&m.url===cfg.url?m:null;}
 function remember(revision,base){let m={uid,url:cfg.url,revision:Number(revision),base};put(META,m);meta=m;}
-function dirty(){return meta&&snapshot()!==meta.base;}
+
+const MERGE_GROUPS=["products","customers","invoices","imports","collections","expenses"];
+const MERGE_NAMES={products:"Sản phẩm",customers:"Khách hàng",invoices:"Hóa đơn",imports:"Nhập kho",collections:"Phiếu thu",expenses:"Chi phí",company:"Công ty"};
+const MERGE_ARCHIVE="gp_rio_merge_archive_v1";
+function canonical(v){
+ if(v===undefined)return "undefined";
+ if(v===null||typeof v!=="object")return JSON.stringify(v);
+ if(Array.isArray(v))return "["+v.map(canonical).join(",")+"]";
+ return "{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+canonical(v[k])).join(",")+"}";
+}
+function equal(a,b){return canonical(a)===canonical(b);}
+function records(arr){
+ const map=new Map();
+ for(const x of arr){if(!x||typeof x.id!=="string"||!x.id||map.has(x.id))throw Error("Có mã dữ liệu trùng hoặc không hợp lệ. Hãy sao lưu JSON và kiểm tra trước khi đồng bộ.");map.set(x.id,x);}
+ return map;
+}
+function clone(v){return v===undefined?undefined:JSON.parse(JSON.stringify(v));}
+function orphanKeys(d){
+ const keys={};for(const k of ["customers","products","invoices"])keys[k]=new Set(d[k].map(x=>x.id));
+ const bad=new Set(),test=(group,id,field,target,key)=>{if(key&&!keys[target].has(key))bad.add(JSON.stringify([group,id,field,target,key]));};
+ for(const x of d.invoices){test("invoices",x.id,"customerId","customers",x.customerId);for(const i of x.items||[])test("invoices",x.id,"spId","products",i.spId);}
+ for(const x of d.imports)test("imports",x.id,"spId","products",x.spId);
+ for(const x of d.collections){test("collections",x.id,"invoiceId","invoices",x.invoiceId);test("collections",x.id,"customerId","customers",x.customerId);}
+ return bad;
+}
+function paymentState(d){
+ const out=new Map();for(const x of d.invoices)out.set(x.id,{direct:Number(x.paidDirect)||0,entries:[]});
+ for(const x of d.collections){if(!out.has(x.invoiceId))out.set(x.invoiceId,{direct:0,entries:[]});out.get(x.invoiceId).entries.push({id:x.id,amount:Number(x.amount)||0});}
+ for(const x of out.values())x.entries.sort((a,b)=>a.id.localeCompare(b.id));return out;
+}
+function mergeDB(base,local,remote,choices={}){
+ if(!validData(base)||!validData(local)||!validData(remote))throw Error("Bản dữ liệu không đúng cấu trúc.");
+ const result=clone(remote), clashes=[], warnings=[];
+ function pick(group,id,b,l,r){
+  if(equal(l,r))return clone(l);if(equal(l,b))return clone(r);if(equal(r,b))return clone(l);
+  const key=JSON.stringify([group,id]);
+  if(choices[key]==="local")return clone(l);
+  if(choices[key]==="remote")return clone(r);
+  clashes.push({key,group,id,base:b,local:l,remote:r});return clone(r);
+ }
+ for(const group of MERGE_GROUPS){
+  const b=records(base[group]),l=records(local[group]),r=records(remote[group]);
+  const ids=new Set([...r.keys(),...l.keys(),...b.keys()]);
+  result[group]=[];for(const id of ids){let v=pick(group,id,b.get(id),l.get(id),r.get(id));if(v!==undefined)result[group].push(v);}
+ }
+ const keys=new Set([...Object.keys(base),...Object.keys(local),...Object.keys(remote)]);
+ for(const k of keys){if(MERGE_GROUPS.includes(k))continue;const v=pick(k,k,base[k],local[k],remote[k]);if(v===undefined)delete result[k];else result[k]=v;}
+ if(!clashes.length){
+  const known=new Set([...orphanKeys(base),...orphanKeys(local),...orphanKeys(remote)]);
+  for(const k of orphanKeys(result))if(!known.has(k)){let z=JSON.parse(k);warnings.push("Mã "+z[1]+" đang tham chiếu tới "+z[4]+" đã bị xóa trên thiết bị khác.");}
+  const bp=paymentState(base),lp=paymentState(local),rp=paymentState(remote),mp=paymentState(result);
+  for(const id of new Set([...bp.keys(),...lp.keys(),...rp.keys()])){
+   const b=bp.get(id),l=lp.get(id),r=rp.get(id),m=mp.get(id);
+   if(!equal(l,b)&&!equal(r,b)&&!equal(l,r)&&!equal(m,l)&&!equal(m,r))warnings.push("Hai thiết bị cùng thay đổi thanh toán của "+id+". Kiểm tra phiếu thu trùng trước khi gộp.");
+  }
+ }
+ return {data:result,clashes,warnings};
+}
+let reviewPlan=null;
+function keepReview(base,local,r,m){
+ reviewPlan={base:clone(base),local:clone(local),remote:clone(r.payload),revision:Number(r.revision),clashes:m.clashes,warnings:m.warnings};
+ try{put(MERGE_ARCHIVE,{savedAt:new Date().toISOString(),...reviewPlan});}catch(e){console.warn("Merge archive",e);}
+ status("Cần đối chiếu "+(m.clashes.length+m.warnings.length)+" thay đổi — bản trên máy và cloud vẫn được giữ.");
+}
+function rebase(r,merged,local){
+ const old=state.db,oldMeta=meta,oldRaw=localStorage.getItem(STORAGE_KEY),oldMetaRaw=localStorage.getItem(META);
+ // Preserve the pre-merge local snapshot before writing the merged result.
+ put(MERGE_ARCHIVE,{savedAt:new Date().toISOString(),revision:Number(r.revision),base:JSON.parse(meta.base),local,remote:r.payload});
+ try{state.db=merged;localStorage.setItem(STORAGE_KEY,snapshot());remember(r.revision,JSON.stringify(r.payload));}
+ catch(e){state.db=old;meta=oldMeta;try{if(oldRaw===null)localStorage.removeItem(STORAGE_KEY);else localStorage.setItem(STORAGE_KEY,oldRaw);if(oldMetaRaw===null)localStorage.removeItem(META);else localStorage.setItem(META,oldMetaRaw);}catch(_){}throw e;}
+ reviewPlan=null;conflict=false;render();
+}
+function exportReview(){
+ const a=reviewPlan||read(MERGE_ARCHIVE);if(!a)return toast("Chưa có bản đối chiếu.","warn");
+ downloadBlob(JSON.stringify(a,null,2),"GP_RIO_Doi_Chieu_"+todayStr()+".json","application/json;charset=utf-8");
+}
+function openReview(){
+ if(!reviewPlan){toast("Không có xung đột đang chờ. Bấm Đồng bộ ngay để kiểm tra.","warn");return;}
+ const plan=reviewPlan;
+ const fmt=v=>v===undefined?"(Đã xóa / chưa có)":JSON.stringify(v,null,2);
+ let body='<p class="mb-3">Các bản khác nhau vẫn được giữ. Chọn bản đúng cho từng mục; các thay đổi độc lập sẽ được gộp tự động. Nếu chưa chắc, tải bản đối chiếu và kiểm tra trước.</p>';
+ if(plan.warnings.length)body+='<div class="card mb-3 text-amber">'+plan.warnings.map(x=>'<p>'+esc(x)+'</p>').join("")+'<p>Đóng cửa sổ, kiểm tra và sửa dữ liệu liên quan trên máy này rồi đồng bộ lại.</p></div>';
+ body+=plan.clashes.map((c,i)=>'<div class="card mb-3"><b>'+esc((MERGE_NAMES[c.group]||c.group)+" — "+c.id)+'</b><div class="grid-2 mt-2"><div><label>Trên máy này</label><pre class="sync-compare">'+esc(fmt(c.local))+'</pre></div><div><label>Trên cloud</label><pre class="sync-compare">'+esc(fmt(c.remote))+'</pre></div></div><select id="gp-choice-'+i+'" class="select mt-2"><option value="">Chọn bản chính xác</option><option value="local">Giữ bản máy này</option><option value="remote">Giữ bản cloud</option></select></div>').join("");
+ openModal("Đối chiếu dữ liệu đồng bộ",body,'<button class="btn" onclick="gpSync.exportReview()">Tải bản đối chiếu JSON</button><button class="btn" onclick="closeModal()">Đóng</button>'+(plan.clashes.length&&!plan.warnings.length?'<button class="btn btn-primary" onclick="gpSync.resolveReview()">Áp dụng lựa chọn</button>':''),"modal-lg");
+}
+async function resolveReview(){
+ if(busy||!reviewPlan||!meta||!uid)return;
+ const p=reviewPlan,choices={};
+ for(let i=0;i<p.clashes.length;i++){const val=document.getElementById("gp-choice-"+i)?.value;if(!val)return toast("Hãy chọn bản đúng cho từng mục.","warn");choices[p.clashes[i].key]=val;}
+ if(!confirm("Áp dụng các lựa chọn này? Bản đối chiếu trước khi gộp vẫn được lưu trên máy."))return;
+ busy=true;
+ try{
+  const r=await row();
+  if(!r||Number(r.revision)!==p.revision||!equal(state.db,p.local)||!equal(JSON.parse(meta.base),p.base)){closeModal();reviewPlan=null;status("Dữ liệu đã thay đổi. Đang kiểm tra lại…");return;}
+  const merged=mergeDB(p.base,p.local,r.payload,choices);
+  if(merged.clashes.length||merged.warnings.length){keepReview(p.base,p.local,r,merged);closeModal();toast("Còn thay đổi cần kiểm tra; chưa ghi lên cloud.","warn");return;}
+  closeModal();rebase(r,merged.data,p.local);status("Đã đối chiếu — đang đồng bộ");
+ }catch(e){fail(e);}finally{busy=false;setTimeout(()=>tick(false),0);}
+}
+
+function dirty(){return meta&&!equal(state.db,JSON.parse(meta.base));}
 function showFirstGate(){if(firstGate)firstGate.classList.toggle("hidden",!firstRun);}
 function finishFirstGate(){firstRun=false;showFirstGate();}
 async function restoreFirstData(){if(!firstRun||!client||!uid)return false;status("Đang tải dữ liệu đã lưu trên cloud…");let r=await row();if(!r)throw Error("Chưa có bản dữ liệu cloud. Liên hệ quản trị viên, không tạo dữ liệu trống.");pull(r);finishFirstGate();return true;}
 async function row(){let r=await client.from("gp_rio_sync").select("revision,payload").eq("user_id",uid).maybeSingle();if(r.error)throw r.error;return r.data;}
 function fail(e){status("Đồng bộ lỗi: "+(e.message||String(e))+" — dữ liệu máy vẫn được giữ.");}
-function block(){conflict=true;status("Có thay đổi trên máy khác. Sao lưu JSON trước khi chọn tải bản cloud.");}
+function block(){conflict=true;status("Không tìm thấy bản cloud. Dữ liệu máy vẫn được giữ, không tự ghi đè.");}
 function pull(r){
+ reviewPlan=null;
  if(!validData(r.payload))throw Error("Dữ liệu cloud không đúng cấu trúc");
  if(hasLocalBusiness(state.db))put(BACKUP,state.db);
  let old=state.db;state.db=r.payload;
@@ -40,23 +141,35 @@ function pull(r){
 }
 function isEditing(){return !!document.querySelector("#modal-root .modal")||state.tab==="settings"||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"");}
 async function tick(manual){
- if(!client||!uid||busy||conflict)return;
+ if(!client||!uid||busy)return;
  if(firstRun){busy=true;try{await restoreFirstData();}catch(e){fail(e);}finally{busy=false;}return;}
  if(!meta)return;
  busy=true;
  try{
-   let r=await row();
-   if(!r){block();return;}
+  for(let attempt=0;attempt<4;attempt++){
+   let r=await row();if(!r){block();return;}
+   if(!validData(r.payload))throw Error("Bản cloud không hợp lệ.");
    if(Number(r.revision)!==meta.revision){
-     if(dirty()){block();return;}
-     if(manual||!isEditing())pull(r);else status("Có bản mới trên cloud — sẽ cập nhật khi thoát chỉnh sửa");
+    if(!dirty()){
+     if(!document.querySelector("#modal-root .modal")&&(manual||!isEditing())){reviewPlan=null;pull(r);}else status("Có bản mới trên cloud — sẽ cập nhật sau khi thoát chỉnh sửa");
      return;
+    }
+    const base=JSON.parse(meta.base),local=clone(state.db),merged=mergeDB(base,local,r.payload);
+    if(merged.clashes.length||merged.warnings.length){keepReview(base,local,r,merged);return;}
+    if(document.querySelector("#modal-root .modal")||(!manual&&isEditing())){status("Có thay đổi từ máy khác — sẽ tự ghép khi thoát chỉnh sửa");return;}
+    rebase(r,merged.data,local);status("Đã tự ghép thay đổi từ các thiết bị.");
    }
-   if(!dirty()){status("Đã đồng bộ • phiên bản "+meta.revision);return;}
-   let sent=snapshot();
-   let res=await client.from("gp_rio_sync").update({payload:JSON.parse(sent),revision:meta.revision+1,updated_at:new Date().toISOString()}).eq("user_id",uid).eq("revision",meta.revision).select("revision").maybeSingle();
-   if(res.error)throw res.error;if(!res.data){block();return;}
-   remember(res.data.revision,sent);status(dirty()?"Có thay đổi chờ đồng bộ":"Đã đồng bộ • phiên bản "+meta.revision);
+   if(!dirty()){reviewPlan=null;conflict=false;status("Đã đồng bộ • phiên bản "+meta.revision);return;}
+   const sent=snapshot();
+   for(const group of MERGE_GROUPS)records(JSON.parse(sent)[group]);
+   const res=await client.from("gp_rio_sync").update({payload:JSON.parse(sent),revision:meta.revision+1,updated_at:new Date().toISOString()}).eq("user_id",uid).eq("revision",meta.revision).select("revision").maybeSingle();
+   if(res.error)throw res.error;
+   if(!res.data)continue;
+   remember(res.data.revision,sent);reviewPlan=null;conflict=false;
+   status(dirty()?"Có thay đổi chờ đồng bộ":"Đã đồng bộ • phiên bản "+meta.revision);
+   return;
+  }
+  status("Máy khác đang lưu — tự thử lại trong lần đồng bộ tiếp theo.");
  }catch(e){fail(e);}finally{busy=false;}
 }
 async function restoreSession(){
@@ -103,17 +216,18 @@ async function initCloud(){
 }
 async function loadCloud(){
  if(!uid||busy)return toast("Cần đăng nhập trước.","warn");
- if(!confirm("Tải dữ liệu cloud và thay thế dữ liệu hiện tại trên máy? Hãy tải Backup JSON trước nếu có thay đổi chưa đồng bộ."))return;
+ if(meta&&dirty()){toast("Có thay đổi chưa đồng bộ. Hãy dùng Đồng bộ ngay / Đối chiếu để tránh mất dữ liệu.","warn");return;}
+ if(!confirm("Tải bản cloud về máy? Hãy sao lưu JSON nếu dữ liệu máy này chưa từng đồng bộ."))return;
  busy=true;try{let before=snapshot(),r=await row();if(!r)throw Error("Chưa có bản cloud");if(snapshot()!==before)throw Error("Dữ liệu máy vừa thay đổi; thử lại");closeModal();pull(r);finishFirstGate();toast("Đã tải dữ liệu cloud");}catch(e){fail(e);toast(msg,"err");}finally{busy=false;}
 }
 async function logout(){
  if(!client||busy)return;
  if(!confirm("Đăng xuất đồng bộ? Dữ liệu trên máy vẫn được giữ."))return;
- busy=true;try{let r=await client.auth.signOut({scope:"local"});if(r.error)throw r.error;uid=null;meta=null;conflict=false;status("Đã đăng xuất — dữ liệu lưu trên máy");closeModal();}catch(e){fail(e);}finally{busy=false;}
+ busy=true;try{let r=await client.auth.signOut({scope:"local"});if(r.error)throw r.error;uid=null;meta=null;reviewPlan=null;conflict=false;status("Đã đăng xuất — dữ liệu lưu trên máy");closeModal();}catch(e){fail(e);}finally{busy=false;}
 }
 async function originalSeed(){if(!client||uid!=="04b30c6c-2b43-40f3-95fb-79a37da2aa6b")throw Error("Cần đăng nhập tài khoản Admin");let r=await client.from("gp_rio_original_seed").select("payload").eq("id",1).single();if(r.error)throw r.error;if(!validData(r.data.payload))throw Error("Dữ liệu gốc không hợp lệ");return r.data.payload;}
-window.gpSync={open,login,initCloud,loadCloud,logout,originalSeed,now:()=>tick(true)};
-const previousSave=saveDB;saveDB=function(){if(firstRun){toast("Hãy đăng nhập và tải dữ liệu cloud trước.","warn");return;}previousSave();if(meta&&uid&&!conflict){status("Có thay đổi chờ đồng bộ");clearTimeout(timer);timer=setTimeout(()=>tick(false),800);}};
+window.gpSync={open,login,initCloud,loadCloud,logout,originalSeed,now:()=>tick(true),review:openReview,resolveReview,exportReview};
+const previousSave=saveDB;saveDB=function(){if(firstRun){toast("Hãy đăng nhập và tải dữ liệu cloud trước.","warn");return;}previousSave();if(meta&&uid){status("Có thay đổi chờ đồng bộ");clearTimeout(timer);timer=setTimeout(()=>tick(false),800);}};
 const previousRender=render;render=function(){previousRender();draw();};
 setInterval(()=>{if(!document.hidden)tick(false);},15000);
 window.addEventListener("online",()=>tick(false));

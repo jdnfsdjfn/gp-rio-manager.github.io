@@ -700,6 +700,7 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
 .gp-first-card img{margin:0 auto;border-radius:16px}.gp-first-card h2{font-size:21px}.gp-first-card p{font-size:13px;color:var(--text-dim);overflow-wrap:anywhere}.gp-first-card form{display:grid;gap:12px;text-align:left}.gp-first-card input{font-size:16px;min-width:0;width:100%}.gp-first-card .btn{min-height:44px;white-space:normal;text-decoration:none}.gp-first-card #gp-first-status{color:var(--amber)}
 @media print{.gp-first-run{display:none!important}}
 
+.gp-cloud-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:11px;max-width:290px;overflow-wrap:anywhere}.sync-compare{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:var(--surface-2);padding:9px;border-radius:8px;font-size:11px}.gp-cloud-wrap .btn{color:var(--amber)}@media(max-width:820px){.gp-cloud-wrap{order:4;flex-basis:100%;max-width:100%}}@media print{.gp-cloud-wrap{display:none!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="manifest" href="./manifest.webmanifest?v=4">
@@ -744,7 +745,7 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
         <div class="page-title" id="page-title">Tổng Quan</div>
         <div class="page-sub" id="page-sub">Báo cáo doanh thu, công nợ, tồn kho thời gian thực</div>
       </div>
-      <div class="ml-auto flex gap-2 flex-wrap" id="topbar-actions"></div>
+      <div class="gp-cloud-wrap no-print"><span id="gp-cloud-indicator" role="status">Đang kiểm tra đồng bộ…</span><button class="btn btn-xs hidden" id="gp-review-btn" onclick="gpSync.review()">Đối chiếu</button></div><div class="ml-auto flex gap-2 flex-wrap" id="topbar-actions"></div>
     </header>
     <main class="content" id="view-root"></main>
     <nav id="mobile-game-nav" class="mobile-game-nav no-print" aria-label="Điều hướng nhanh"></nav>
@@ -1588,8 +1589,8 @@ function viewSales(M) {
     if (f.salesSort === "dateAsc") return (a.date || "").localeCompare(b.date || "") || a.id.localeCompare(b.id);
     if (f.salesSort === "debtDesc") return b.remaining - a.remaining;
     if (f.salesSort === "valDesc") return b.total - a.total;
-    var numA = parseInt((a.id.match(/(\d+)$/) || [0, 0])[1], 10);
-    var numB = parseInt((b.id.match(/(\d+)$/) || [0, 0])[1], 10);
+    var numA = parseInt((a.id.match(/(\d+)(?:~[0-9A-F]{12})?$/i) || [0, 0])[1], 10);
+    var numB = parseInt((b.id.match(/(\d+)(?:~[0-9A-F]{12})?$/i) || [0, 0])[1], 10);
     return (b.date || "").localeCompare(a.date || "") || (numB - numA);
   });
 
@@ -2461,7 +2462,7 @@ function viewSettings(M) {
       '</div><div class="card">' +
         '<div class="card-title mb-3">Đồng bộ máy tính &amp; iPhone</div>' +
         '<p class="text-muted mb-3" id="gp-sync-status">Chưa cấu hình đồng bộ</p>' +
-        '<div class="flex gap-2 flex-wrap"><button class="btn btn-primary" onclick="if(window.gpSync)gpSync.open();else toast(\'Đồng bộ chưa tải được\',\'err\')">Thiết lập / Đăng nhập</button><button class="btn" onclick="if(window.gpSync)gpSync.now()">Đồng bộ ngay</button></div>' +
+        '<div class="flex gap-2 flex-wrap"><button class="btn btn-primary" onclick="if(window.gpSync)gpSync.open();else toast(\'Đồng bộ chưa tải được\',\'err\')">Thiết lập / Đăng nhập</button><button class="btn" onclick="if(window.gpSync)gpSync.now()">Đồng bộ ngay</button><button class="btn" onclick="if(window.gpSync)gpSync.review()">Đối chiếu thay đổi</button><button class="btn" onclick="if(window.gpSync)gpSync.exportReview()">Tải bản đối chiếu gần nhất</button></div>' +
       '</div><div class="card">' +
         '<div class="card-title mb-3">Sao Lưu &amp; Khôi Phục (JSON)</div>' +
         '<p class="text-muted mb-3" style="font-size:12.5px">Dữ liệu được lưu tự động trên máy này (<code>localStorage</code>), và đồng bộ cloud nếu đã kết nối. Trước khi đổi máy hoặc xóa cache trình duyệt, hãy bấm <b>Tải Backup JSON</b> để lưu an toàn.</p>' +
@@ -2538,14 +2539,19 @@ function openModal(title, bodyHtml, footHtml, sizeCls) {
 function closeModal() { document.getElementById("modal-root").innerHTML = ""; }
 
 // --- INVOICE MODAL ---
+// New auto-generated IDs have a random suffix so offline devices cannot reuse the same sequence.
+function syncUniqueId(prefix){
+  var bytes=new Uint8Array(6);crypto.getRandomValues(bytes);
+  return prefix+"~"+Array.from(bytes,function(b){return b.toString(16).padStart(2,"0");}).join("").toUpperCase();
+}
 var draftInvItems = [];
 function openInvoiceModal(invId) {
   var existing = invId ? state.db.invoices.find(function(x) { return x.id === invId; }) : null;
   var nextNum = state.db.invoices.reduce(function(mx, x) {
-    var m = x.id.match(/(\d+)$/);
+    var m = x.id.match(/(\d+)(?:~[0-9A-F]{12})?$/i);
     return Math.max(mx, m ? parseInt(m[1], 10) : 0);
   }, 0) + 1;
-  var idVal = existing ? existing.id : ("HD2026-" + nextNum);
+  var idVal = existing ? existing.id : syncUniqueId("HD"+new Date().getFullYear()+"-"+nextNum);
   var dtVal = existing ? existing.date : todayStr();
   var custVal = existing ? existing.customerId : (state.db.customers[0] ? state.db.customers[0].id : "");
   var paidVal = existing ? existing.paidDirect : 0;
@@ -2673,9 +2679,9 @@ function openCollectionModal(prefillInvId, editId) {
   var M = lastMetrics || computeMetrics();
   var existing = editId ? state.db.collections.find(function(x) { return x.id === editId; }) : null;
   var nextNum = state.db.collections.reduce(function(mx, x) {
-    var m = x.id.match(/(\d+)$/); return Math.max(mx, m ? parseInt(m[1], 10) : 0);
+    var m = x.id.match(/(\d+)(?:~[0-9A-F]{12})?$/i); return Math.max(mx, m ? parseInt(m[1], 10) : 0);
   }, 0) + 1;
-  var idVal = existing ? existing.id : ("PT" + String(nextNum).padStart(3, "0"));
+  var idVal = existing ? existing.id : syncUniqueId("PT"+String(nextNum).padStart(3,"0"));
   var invVal = existing ? existing.invoiceId : (prefillInvId || "");
   var invOpts = M.invRows.slice().sort(function(a, b) {
     if ((a.remaining > 0) !== (b.remaining > 0)) return b.remaining - a.remaining;
@@ -2722,6 +2728,7 @@ function saveCollection(isEdit) {
   var note = document.getElementById("pt-note").value.trim();
   var inv = state.db.invoices.find(function(x) { return x.id === invId; });
   if (!inv || amt <= 0) return toast("Chọn hóa đơn hợp lệ và nhập số tiền > 0!", "err");
+  if (!id || (!isEdit && state.db.collections.some(function(x){return x.id===id;}))) return toast("Mã phiếu thu trống hoặc đã tồn tại!","err");
   var obj = { id: id, date: date, invoiceId: invId, customerId: inv.customerId, amount: amt, method: method, note: note };
   if (isEdit) {
     var idx = state.db.collections.findIndex(function(x) { return x.id === id; });
@@ -2798,11 +2805,11 @@ function saveImportBatch() {
   var sup = document.getElementById("im-sup").value.trim();
   if (!draftImpLines.length) return toast("Thêm ít nhất 1 dòng hàng!", "err");
   var nextNum = state.db.imports.reduce(function(mx, x) {
-    var m = x.id.match(/(\d+)$/); return Math.max(mx, m ? parseInt(m[1], 10) : 0);
+    var m = x.id.match(/(\d+)(?:~[0-9A-F]{12})?$/i); return Math.max(mx, m ? parseInt(m[1], 10) : 0);
   }, 0) + 1;
   draftImpLines.forEach(function(it) {
     state.db.imports.push({
-      id: "PN" + String(nextNum++).padStart(3, "0"),
+      id: syncUniqueId("PN"+String(nextNum++).padStart(3,"0")),
       date: date, spId: it.spId, spName: it.spName,
       qty: Number(it.qty) || 0, cost: Number(it.cost) || 0,
       supplier: sup, note: it.note || ""
@@ -2852,9 +2859,9 @@ function deleteImport(id) {
 function openProductModal(id) {
   var p = id ? state.db.products.find(function(x) { return x.id === id; }) : null;
   var nextNum = state.db.products.reduce(function(mx, x) {
-    var m = x.id.match(/(\d+)$/); return Math.max(mx, m ? parseInt(m[1], 10) : 0);
+    var m = x.id.match(/(\d+)(?:~[0-9A-F]{12})?$/i); return Math.max(mx, m ? parseInt(m[1], 10) : 0);
   }, 0) + 1;
-  var idVal = p ? p.id : ("SP" + String(nextNum).padStart(3, "0"));
+  var idVal = p ? p.id : syncUniqueId("SP"+String(nextNum).padStart(3,"0"));
   var body = '<div class="form-grid">' +
     '<div class="field"><label>Mã SP</label><input class="input mono" id="p-id" value="' + esc(idVal) + '"' + (p ? " readonly" : "") + '></div>' +
     '<div class="field"><label>Đơn vị tính</label><input class="input" id="p-unit" value="' + esc(p ? p.unit : "Chai") + '"></div>' +
@@ -2900,9 +2907,9 @@ function deleteProduct(id) {
 function openCustomerModal(id) {
   var c = id ? state.db.customers.find(function(x) { return x.id === id; }) : null;
   var nextNum = state.db.customers.reduce(function(mx, x) {
-    var m = x.id.match(/(\d+)$/); return Math.max(mx, m ? parseInt(m[1], 10) : 0);
+    var m = x.id.match(/(\d+)(?:~[0-9A-F]{12})?$/i); return Math.max(mx, m ? parseInt(m[1], 10) : 0);
   }, 0) + 1;
-  var idVal = c ? c.id : ("KH" + String(nextNum).padStart(3, "0"));
+  var idVal = c ? c.id : syncUniqueId("KH"+String(nextNum).padStart(3,"0"));
   var body = '<div class="form-grid">' +
     '<div class="field"><label>Mã KH</label><input class="input mono" id="c-id" value="' + esc(idVal) + '"' + (c ? " readonly" : "") + '></div>' +
     '<div class="field"><label>Khu vực</label><input class="input" id="c-area" value="' + esc(c ? c.area : "Cần Thơ") + '"></div>' +
@@ -2948,9 +2955,9 @@ function deleteCustomer(id) {
 function openExpenseModal(id) {
   var ex = id ? state.db.expenses.find(function(x) { return x.id === id; }) : null;
   var nextNum = state.db.expenses.reduce(function(mx, x) {
-    var m = x.id.match(/(\d+)$/); return Math.max(mx, m ? parseInt(m[1], 10) : 0);
+    var m = x.id.match(/(\d+)(?:~[0-9A-F]{12})?$/i); return Math.max(mx, m ? parseInt(m[1], 10) : 0);
   }, 0) + 1;
-  var idVal = ex ? ex.id : ("CP" + String(nextNum).padStart(3, "0"));
+  var idVal = ex ? ex.id : syncUniqueId("CP"+String(nextNum).padStart(3,"0"));
   var body = '<div class="form-grid">' +
     '<div class="field"><label>Mã khoản chi</label><input class="input mono" id="ex-id" value="' + esc(idVal) + '"' + (ex ? " readonly" : "") + '></div>' +
     '<div class="field"><label>Ngày chi</label><input type="date" class="input" id="ex-date" value="' + esc(ex ? ex.date : todayStr()) + '"></div>' +
@@ -2967,6 +2974,7 @@ function saveExpense(isEdit) {
   var content = document.getElementById("ex-content").value.trim();
   var amt = Number(document.getElementById("ex-amt").value) || 0;
   if (!id || !content || amt <= 0) return toast("Nhập nội dung và số tiền > 0!", "err");
+  if (!isEdit && state.db.expenses.some(function(x){return x.id===id;})) return toast("Mã chi phí đã tồn tại!","err");
   var obj = {
     id: id, date: document.getElementById("ex-date").value, content: content,
     category: document.getElementById("ex-cat").value.trim() || "Khác",
@@ -3147,7 +3155,7 @@ document.addEventListener("keydown", function(e) {
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="./sync.js?v=6" onerror="document.getElementById('gp-first-run').classList.remove('hidden');document.getElementById('gp-first-status').textContent='Không tải được mã đồng bộ. Mở lại khi có Internet.';document.getElementById('gp-first-submit').disabled=true;document.getElementById('gp-first-retry').onclick=function(){location.reload()};"></script>
+<script src="./sync.js?v=7" onerror="document.getElementById('gp-first-run').classList.remove('hidden');document.getElementById('gp-first-status').textContent='Không tải được mã đồng bộ. Mở lại khi có Internet.';document.getElementById('gp-first-submit').disabled=true;document.getElementById('gp-first-retry').onclick=function(){location.reload()};"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function() {
