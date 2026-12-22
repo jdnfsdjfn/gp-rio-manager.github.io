@@ -1174,7 +1174,7 @@ function computeMetrics() {
 
   // 2. Collections grouped by invoice
   var collByInv = Object.create(null);
-  var totalCollectedExtra = 0;
+  var totalCollectedExtra = 0, undatedReceipts = 0;
   db.collections.forEach(function(c) {
     var amt = Number(c.amount) || 0;
     totalCollectedExtra += amt;
@@ -1330,6 +1330,7 @@ function computeMetrics() {
   db.collections.forEach(function(c) {
     var m = ensureMonth((c.date || "").slice(0, 7));
     if (m) m.collected += Number(c.amount) || 0;
+    else undatedReceipts += Number(c.amount) || 0;
   });
   db.imports.forEach(function(im) {
     var m = ensureMonth((im.date || "").slice(0, 7));
@@ -1396,6 +1397,7 @@ function computeMetrics() {
       invCount: db.invoices.length,
       directPaid: totalDirectPaid,
       extraPaid: totalCollectedExtra,
+      undatedReceipts: undatedReceipts,
       totalPaid: totalDirectPaid + totalCollectedExtra,
       remainingNet: totalRevenue - (totalDirectPaid + totalCollectedExtra),
       remainingPos: invRows.reduce(function(a, r) { return a + (r.remaining > 0 ? r.remaining : 0); }, 0),
@@ -1566,7 +1568,7 @@ function viewDashboard(M) {
           '<span><span style="display:inline-block;width:10px;height:10px;background:var(--emerald);border-radius:2px;margin-right:4px"></span>Thực thu</span>' +
         '</div>' +
       '</div>' +
-      buildMonthlyBarSVG(M.monthlyMap, defaultReportYear(M)) +
+      buildMonthlyBarSVG(M.monthlyMap, defaultReportYear(M)) + undatedReceiptNotice(M) +
     '</div>' +
     '<div class="card">' +
       '<div class="card-title mb-3">Cơ Cấu Thu Hồi Công Nợ</div>' +
@@ -1638,6 +1640,16 @@ function buildAlertsHtml(M) {
   return items.join("");
 }
 
+function undatedReceiptNotice(M) {
+  if (!M.totals.undatedReceipts) return "";
+  return '<div class="mt-2 text-muted">Tổng đã thu gồm <b>' + fmtMoney(M.totals.undatedReceipts) +
+    '</b> chưa ghi ngày, chưa phân vào tháng nào. ' +
+    '<button class="btn btn-xs" onclick="showUndatedReceipts()">Xem phiếu thu</button></div>';
+}
+function showUndatedReceipts() {
+  Object.assign(state.filters, {collQ: "", collMethod: "all", collMonth: ""});
+  goTab("collections");
+}
 function buildMonthlyBarSVG(monthlyMap, year) {
   var months = Object.keys(monthlyMap).filter(function(ym) { return ym.indexOf(year + "-") === 0; }).sort();
   if (!months.length) return '<div class="text-muted" style="padding:30px;text-align:center">Chưa có dữ liệu năm ' + esc(year) + '</div>';
@@ -1805,10 +1817,12 @@ function viewCollections(M) {
     '<input data-fkey="collQ" class="input search-input" placeholder="Tìm Mã PT, Mã HĐ, khách hàng, ghi chú..." value="' + esc(f.collQ) + '" oninput="setFilter(\'collQ\',this.value)">' +
     '<select class="select" onchange="setFilter(\'collMonth\',this.value)">' +
       optSel("all", "Tất cả tháng", f.collMonth) +
+      optSel("", "Chưa ghi ngày", f.collMonth) +
       months.map(function(m) { return optSel(m, "Tháng " + m.slice(5) + "/" + m.slice(0, 4), f.collMonth); }).join("") +
     '</select>' +
     '<select class="select" onchange="setFilter(\'collMethod\',this.value)">' +
       optSel("all", "Mọi hình thức", f.collMethod) +
+      optSel("", "Chưa ghi hình thức", f.collMethod) +
       optSel("Chuyển khoản", "Chuyển khoản", f.collMethod) +
       optSel("Tiền mặt", "Tiền mặt", f.collMethod) +
     '</select>' +
@@ -1836,7 +1850,7 @@ function viewCollections(M) {
       '<td class="mono"><a href="javascript:void(0)" onclick="openInvoiceModal(' + idArgument(c.invoiceId) + ')">' + esc(c.invoiceId) + '</a></td>' +
       '<td class="fw-600">' + esc(cname) + '</td>' +
       '<td class="text-right num fw-700 text-emerald">' + fmtMoney(c.amount) + '</td>' +
-      '<td><span class="badge b-blue">' + esc(c.method || "Chuyển khoản") + '</span></td>' +
+      '<td>' + (c.method ? '<span class="badge b-blue">' + esc(c.method) + '</span>' : '—') + '</td>' +
       '<td class="text-right num ' + (rem > 0 ? "text-red fw-600" : "text-muted") + '">' + (rem !== undefined ? fmtMoney(rem) : "—") + '</td>' +
       '<td class="text-muted" style="font-size:12px">' + esc(c.note || "") + '</td>' +
       '<td class="text-right"><div class="flex gap-2" style="justify-content:flex-end">' +
@@ -2374,7 +2388,7 @@ function renderMonthlyReport(M) {
   var yr = years.includes(state.filters.reportYear) ? state.filters.reportYear : defaultReportYear(M);
   var html = '<div class="toolbar"><label class="fw-600">Năm:</label><select class="select" onchange="setFilter(\'reportYear\',this.value)">' +
     years.map(function(y) { return optSel(y, "Năm " + y, yr); }).join("") + '</select></div>';
-  html += '<div class="card mb-4">' + buildMonthlyBarSVG(M.monthlyMap, yr) + '</div>';
+  html += '<div class="card mb-4">' + buildMonthlyBarSVG(M.monthlyMap, yr) + undatedReceiptNotice(M) + '</div>';
   html += '<div class="table-wrap"><table><thead><tr>' +
     '<th>Tháng</th><th class="text-right">Doanh thu</th><th class="text-right">Thực thu</th><th class="text-right">Nhập hàng</th>' +
     '<th class="text-right">Giá vốn (SP có GV)</th><th class="text-right">LN gộp (tạm)</th><th class="text-right">Chi phí HĐKD</th><th class="text-right">LN ròng (tạm)</th></tr></thead><tbody>';
@@ -2894,6 +2908,7 @@ function openCollectionModal(prefillInvId, editId) {
     '<div class="field"><label>Hình thức</label><select class="select" id="pt-method">' +
       optSel("Chuyển khoản", "Chuyển khoản", existing ? existing.method : "Chuyển khoản") +
       optSel("Tiền mặt", "Tiền mặt", existing ? existing.method : "Chuyển khoản") +
+      optSel("", "Chưa ghi hình thức", existing ? (existing.method || "") : "Chuyển khoản") +
     '</select></div>' +
     '<div class="field col-span-2"><label>Ghi chú</label><input class="input" id="pt-note" value="' + esc(existing ? existing.note : "") + '" placeholder="Lần 1, Hết nợ, Thu cũ nhập mới..."></div>' +
   '</div>';
