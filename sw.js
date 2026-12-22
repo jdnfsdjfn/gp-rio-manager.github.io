@@ -1,7 +1,60 @@
-const CACHE="gp-rio-app-v7";const ROOT=new URL("./",self.location.href).href;
-const urls=["","viewer.html","manifest.webmanifest","viewer.webmanifest","xt-lubricant-icon-v4.png","sync.js?v=7"].map(x=>new URL(x,ROOT).href);
-self.addEventListener("install",e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(urls)).then(()=>self.skipWaiting())));
-self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith("gp-rio-app-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener("fetch",e=>{const req=e.request,u=new URL(req.url);if(req.method!=="GET"||u.origin!==self.location.origin||!u.href.startsWith(ROOT))return;
-const path=u.pathname;let target;if(path===new URL("sync.js",ROOT).pathname){if(u.search!=="?v=7")return;target=u.href;e.respondWith(fetch(req).then(r=>{if(r.ok){let copy=r.clone();e.waitUntil(caches.open(CACHE).then(c=>c.put(target,copy)));}return r;}).catch(()=>caches.match(target).then(r=>r||Response.error())));return;}if(req.mode==="navigate"){if(path===new URL("viewer.html",ROOT).pathname)target=new URL("viewer.html",ROOT).href;else if(path===new URL(ROOT).pathname||path===new URL("index.html",ROOT).pathname)target=ROOT;else return;}else if(/(?:manifest\.webmanifest|viewer\.webmanifest|xt-lubricant-icon-v4\.png)$/.test(path))target=new URL(path,self.location.origin).href;else return;
-e.respondWith(fetch(req).then(r=>{if(r.ok){const copy=r.clone();e.waitUntil(caches.open(CACHE).then(c=>c.put(target,copy)));}return r;}).catch(()=>caches.match(target).then(r=>r||Response.error())));});
+const CACHE = "gp-rio-app-v8";
+const ROOT = new URL("./", self.location.href).href;
+const url = (path) => new URL(path, ROOT).href;
+const library = url("vendor/supabase-2.49.4/supabase.js");
+const sync = url("sync.js?v=8");
+const pages = [ROOT, url("viewer.html")];
+const assets = ["manifest.webmanifest", "viewer.webmanifest", "xt-lubricant-icon-v4.png"].map(url);
+const shell = [...pages, ...assets, library, sync];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(shell.map((href) => new Request(href, { cache: "reload" }))))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(keys.filter((k) => k.startsWith("gp-rio-app-") && k !== CACHE).map((k) => caches.delete(k))),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+// Only cache the public app shell. Supabase requests always go directly to the network.
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET" || !req.url.startsWith(ROOT)) return;
+  const u = new URL(req.url);
+  const path = u.origin + u.pathname;
+  let target;
+  if (req.mode === "navigate") {
+    target = path === url("index.html") ? ROOT : path;
+    if (!pages.includes(target)) return;
+  } else if (req.url === library || req.url === sync) {
+    target = req.url;
+  } else if (assets.includes(path)) {
+    target = path;
+  } else return;
+  event.respondWith(serve(req, target));
+});
+
+async function serve(request, target) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(target);
+  if (cached && (target === library || target === sync)) return cached;
+  try {
+    const response = await fetch(request, { cache: "no-cache" });
+    if (!response.ok) return cached || response;
+    await cache.put(target, response.clone()).catch(() => {});
+    return response;
+  } catch (error) {
+    return cached || Response.error();
+  }
+}

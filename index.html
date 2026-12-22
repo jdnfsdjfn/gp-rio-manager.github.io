@@ -700,9 +700,9 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
 .gp-first-card img{margin:0 auto;border-radius:16px}.gp-first-card h2{font-size:21px}.gp-first-card p{font-size:13px;color:var(--text-dim);overflow-wrap:anywhere}.gp-first-card form{display:grid;gap:12px;text-align:left}.gp-first-card input{font-size:16px;min-width:0;width:100%}.gp-first-card .btn{min-height:44px;white-space:normal;text-decoration:none}.gp-first-card #gp-first-status{color:var(--amber)}
 @media print{.gp-first-run{display:none!important}}
 
-.gp-cloud-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:11px;max-width:290px;overflow-wrap:anywhere}.sync-compare{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:var(--surface-2);padding:9px;border-radius:8px;font-size:11px}.gp-cloud-wrap .btn{color:var(--amber)}@media(max-width:820px){.gp-cloud-wrap{order:4;flex-basis:100%;max-width:100%}}@media print{.gp-cloud-wrap{display:none!important}}
+.gp-cloud-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:11px;max-width:290px;overflow-wrap:anywhere}.sync-compare{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:var(--surface-2);padding:9px;border-radius:8px;font-size:11px}.gp-cloud-wrap .btn,.gp-cloud-wrap[data-status="attention"]{color:var(--amber)}.gp-cloud-wrap[data-status="ok"]{color:var(--emerald)}@media(max-width:820px){.gp-cloud-wrap{order:4;flex-basis:100%;max-width:100%}}@media print{.gp-cloud-wrap{display:none!important}}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 <link rel="manifest" href="./manifest.webmanifest?v=4">
 <link rel="apple-touch-icon" href="./xt-lubricant-icon-v4.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -731,7 +731,7 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
     </div>
     <nav class="nav" id="sidebar-nav"></nav>
     <div class="sidebar-foot">
-      <span><span class="save-dot"></span><span id="save-status">Đã lưu tự động</span></span>
+      <span><span class="save-dot"></span><span id="save-status">Lưu trên thiết bị</span></span>
       <button class="icon-btn" title="Đổi giao diện Sáng/Tối" onclick="toggleTheme()" id="theme-btn">☀</button>
     </div>
   </aside>
@@ -745,7 +745,7 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
         <div class="page-title" id="page-title">Tổng Quan</div>
         <div class="page-sub" id="page-sub">Báo cáo doanh thu, công nợ, tồn kho thời gian thực</div>
       </div>
-      <div class="gp-cloud-wrap no-print"><span id="gp-cloud-indicator" role="status">Đang kiểm tra đồng bộ…</span><button class="btn btn-xs hidden" id="gp-review-btn" onclick="gpSync.review()">Đối chiếu</button></div><div class="ml-auto flex gap-2 flex-wrap" id="topbar-actions"></div>
+      <div class="gp-cloud-wrap no-print"><span id="gp-cloud-indicator" role="status" aria-live="polite">Đang kiểm tra đồng bộ…</span><button class="btn btn-xs hidden" id="gp-review-btn" onclick="gpSync.review()">Đối chiếu</button><button class="btn btn-xs hidden" id="gp-retry-btn" onclick="gpSync.now()">Thử lại</button><button class="btn btn-xs hidden" id="gp-link-btn" onclick="gpSync.open()">Đăng nhập</button></div><div class="ml-auto flex gap-2 flex-wrap" id="topbar-actions"></div>
     </header>
     <main class="content" id="view-root"></main>
     <nav id="mobile-game-nav" class="mobile-game-nav no-print" aria-label="Điều hướng nhanh"></nav>
@@ -954,29 +954,42 @@ function docSoTien(amount) {
 }
 
 // === STORAGE ===
+var DB_GROUPS = ["products", "customers", "invoices", "imports", "collections", "expenses"];
+function validDB(db) {
+  if (!db || !db.company || typeof db.company !== "object" || Array.isArray(db.company)) return false;
+  return DB_GROUPS.every(function(group) {
+    var ids = new Set();
+    return Array.isArray(db[group]) && db[group].every(function(row) {
+      if (!row || typeof row.id !== "string" || !row.id.trim() || ids.has(row.id)) return false;
+      ids.add(row.id);
+      if (row.date != null && typeof row.date !== "string") return false;
+      if (group === "imports" && row.spId != null && typeof row.spId !== "string") return false;
+      return group !== "invoices" || (Array.isArray(row.items) && row.items.every(function(item) {
+        return item && typeof item === "object" && !Array.isArray(item);
+      }));
+    });
+  });
+}
 function loadDB() {
   try {
     var raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       var parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.products) && Array.isArray(parsed.customers) && Array.isArray(parsed.invoices)) {
-        return parsed;
-      }
+      if (validDB(parsed)) return parsed;
     }
-  } catch (e) { /* fallback to seed */ }
+  } catch (e) { /* The sync gate protects the original local copy. */ }
   return deepClone(SEED_DATA);
 }
 function saveDB() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.db));
-    var el = document.getElementById("save-status");
-    if (el) {
-      var now = new Date();
-      el.textContent = "Đã lưu " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-    }
-  } catch (e) {
-    toast("Không lưu được localStorage (bộ nhớ đầy?)", "err");
+  if (!window.gpSync) {
+    state.db = loadDB();
+    toast("Ứng dụng chưa sẵn sàng. Chưa lưu thay đổi.", "err");
+    return false;
   }
+  if (!gpSync.save()) return false;
+  var el = document.getElementById("save-status");
+  if (el) el.textContent = "Đã lưu trên máy " + new Date().toLocaleTimeString("vi-VN");
+  return true;
 }
 function loadTheme() {
   try {
@@ -2081,7 +2094,8 @@ function updateStockField(spId, field, val) {
   var p = state.db.products.find(function(x) { return x.id === spId; });
   if (!p) return;
   p[field] = Number(val) || 0;
-  saveDB(); render();
+  if (!saveDB()) return;
+  render();
   toast("Đã cập nhật " + (field === "opening" ? "tồn đầu kỳ" : "tồn tối thiểu") + " cho " + spId);
 }
 
@@ -2465,7 +2479,7 @@ function viewSettings(M) {
         '<div class="flex gap-2 flex-wrap"><button class="btn btn-primary" onclick="if(window.gpSync)gpSync.open();else toast(\'Đồng bộ chưa tải được\',\'err\')">Thiết lập / Đăng nhập</button><button class="btn" onclick="if(window.gpSync)gpSync.now()">Đồng bộ ngay</button><button class="btn" onclick="if(window.gpSync)gpSync.review()">Đối chiếu thay đổi</button><button class="btn" onclick="if(window.gpSync)gpSync.exportReview()">Tải bản đối chiếu gần nhất</button></div>' +
       '</div><div class="card">' +
         '<div class="card-title mb-3">Sao Lưu &amp; Khôi Phục (JSON)</div>' +
-        '<p class="text-muted mb-3" style="font-size:12.5px">Dữ liệu được lưu tự động trên máy này (<code>localStorage</code>), và đồng bộ cloud nếu đã kết nối. Trước khi đổi máy hoặc xóa cache trình duyệt, hãy bấm <b>Tải Backup JSON</b> để lưu an toàn.</p>' +
+        '<p class="text-muted mb-3" style="font-size:12.5px">Dữ liệu được lưu tự động trên máy này (<code>localStorage</code>), và đồng bộ cloud nếu đã kết nối. Trước khi đổi máy, gỡ ứng dụng hoặc xóa bộ nhớ trình duyệt, hãy chờ <b>Đã đồng bộ</b> và tải bản sao lưu JSON. Dữ liệu chờ gửi chỉ có trên thiết bị này.</p>' +
         '<div class="flex gap-2 flex-wrap">' +
           '<button class="btn btn-blue" onclick="exportJSON()">' + ICONS.download + 'Tải Backup JSON</button>' +
           '<label class="btn" style="cursor:pointer">Khôi phục từ JSON<input type="file" accept=".json" style="display:none" onchange="importJSONFile(this)"></label>' +
@@ -2507,7 +2521,8 @@ function saveCompany() {
     defaultDeliverer: document.getElementById("co-deliv").value.trim(),
     defaultCreator: document.getElementById("co-creator").value.trim()
   };
-  saveDB(); render(); toast("Đã lưu thông tin công ty!");
+  if (!saveDB()) return;
+  render(); toast("Đã lưu thông tin công ty!");
 }
 
 // === FILTER HELPERS ===
@@ -2663,7 +2678,8 @@ function saveInvoice(isEdit) {
   } else {
     state.db.invoices.push(obj);
   }
-  saveDB(); closeModal(); render();
+  if (!saveDB()) return;
+  closeModal(); render();
   toast(isEdit ? "Đã cập nhật " + id : "Đã tạo hóa đơn " + id + "!");
 }
 function deleteInvoice(id) {
@@ -2671,7 +2687,8 @@ function deleteInvoice(id) {
   var msg = "Xóa hóa đơn " + id + "?" + (linked ? "\n(Lưu ý: có " + linked + " phiếu thu liên quan sẽ được giữ lại để kiểm tra hoặc bạn tự xóa sau.)" : "");
   if (!confirm(msg)) return;
   state.db.invoices = state.db.invoices.filter(function(x) { return x.id !== id; });
-  saveDB(); render(); toast("Đã xóa hóa đơn " + id);
+  if (!saveDB()) return;
+  render(); toast("Đã xóa hóa đơn " + id);
 }
 
 // --- COLLECTION MODAL ---
@@ -2736,13 +2753,15 @@ function saveCollection(isEdit) {
   } else {
     state.db.collections.push(obj);
   }
-  saveDB(); closeModal(); render();
+  if (!saveDB()) return;
+  closeModal(); render();
   toast((isEdit ? "Đã cập nhật " : "Đã ghi nhận thu nợ ") + id + " (" + fmtMoney(amt) + ")!");
 }
 function deleteCollection(id) {
   if (!confirm("Xóa phiếu thu " + id + "?")) return;
   state.db.collections = state.db.collections.filter(function(x) { return x.id !== id; });
-  saveDB(); render(); toast("Đã xóa phiếu thu " + id);
+  if (!saveDB()) return;
+  render(); toast("Đã xóa phiếu thu " + id);
 }
 
 // --- IMPORT MODAL (BATCH & EDIT SINGLE) ---
@@ -2816,7 +2835,8 @@ function saveImportBatch() {
     });
   });
   state.expandedBatches[date] = true;
-  saveDB(); closeModal(); render();
+  if (!saveDB()) return;
+  closeModal(); render();
   toast("Đã thêm " + draftImpLines.length + " dòng nhập kho ngày " + fmtDate(date) + "!");
 }
 function openImportRowModal(id) {
@@ -2847,12 +2867,14 @@ function saveImportRow(id) {
   im.cost = Number(document.getElementById("ir-cost").value) || 0;
   im.supplier = document.getElementById("ir-sup").value.trim();
   im.note = document.getElementById("ir-note").value.trim();
-  saveDB(); closeModal(); render(); toast("Đã cập nhật dòng nhập " + id);
+  if (!saveDB()) return;
+  closeModal(); render(); toast("Đã cập nhật dòng nhập " + id);
 }
 function deleteImport(id) {
   if (!confirm("Xóa dòng nhập " + id + "?")) return;
   state.db.imports = state.db.imports.filter(function(x) { return x.id !== id; });
-  saveDB(); render(); toast("Đã xóa dòng nhập " + id);
+  if (!saveDB()) return;
+  render(); toast("Đã xóa dòng nhập " + id);
 }
 
 // --- PRODUCT MODAL ---
@@ -2892,7 +2914,8 @@ function saveProduct(isEdit) {
     var i = state.db.products.findIndex(function(x) { return x.id === id; });
     if (i >= 0) state.db.products[i] = obj;
   } else state.db.products.push(obj);
-  saveDB(); closeModal(); render(); toast("Đã lưu sản phẩm " + id);
+  if (!saveDB()) return;
+  closeModal(); render(); toast("Đã lưu sản phẩm " + id);
 }
 function deleteProduct(id) {
   var used = state.db.invoices.some(function(inv) { return (inv.items || []).some(function(it) { return it.spId === id; }); }) ||
@@ -2900,7 +2923,8 @@ function deleteProduct(id) {
   if (used && !confirm("SP " + id + " đang xuất hiện trong hóa đơn/nhập hàng. Vẫn xóa?")) return;
   if (!used && !confirm("Xóa sản phẩm " + id + "?")) return;
   state.db.products = state.db.products.filter(function(x) { return x.id !== id; });
-  saveDB(); render(); toast("Đã xóa SP " + id);
+  if (!saveDB()) return;
+  render(); toast("Đã xóa SP " + id);
 }
 
 // --- CUSTOMER MODAL ---
@@ -2941,14 +2965,16 @@ function saveCustomer(isEdit) {
     var i = state.db.customers.findIndex(function(x) { return x.id === id; });
     if (i >= 0) state.db.customers[i] = obj;
   } else state.db.customers.push(obj);
-  saveDB(); closeModal(); render(); toast("Đã lưu khách hàng " + id);
+  if (!saveDB()) return;
+  closeModal(); render(); toast("Đã lưu khách hàng " + id);
 }
 function deleteCustomer(id) {
   var used = state.db.invoices.some(function(inv) { return inv.customerId === id; });
   if (used && !confirm("KH " + id + " đang có hóa đơn trong sổ bán hàng. Vẫn xóa?")) return;
   if (!used && !confirm("Xóa khách hàng " + id + "?")) return;
   state.db.customers = state.db.customers.filter(function(x) { return x.id !== id; });
-  saveDB(); render(); toast("Đã xóa KH " + id);
+  if (!saveDB()) return;
+  render(); toast("Đã xóa KH " + id);
 }
 
 // --- EXPENSE MODAL ---
@@ -2984,12 +3010,14 @@ function saveExpense(isEdit) {
     var i = state.db.expenses.findIndex(function(x) { return x.id === id; });
     if (i >= 0) state.db.expenses[i] = obj;
   } else state.db.expenses.push(obj);
-  saveDB(); closeModal(); render(); toast("Đã lưu chi phí " + id);
+  if (!saveDB()) return;
+  closeModal(); render(); toast("Đã lưu chi phí " + id);
 }
 function deleteExpense(id) {
   if (!confirm("Xóa chi phí " + id + "?")) return;
   state.db.expenses = state.db.expenses.filter(function(x) { return x.id !== id; });
-  saveDB(); render(); toast("Đã xóa chi phí " + id);
+  if (!saveDB()) return;
+  render(); toast("Đã xóa chi phí " + id);
 }
 
 // === BACKUP / EXPORT ===
@@ -3012,10 +3040,11 @@ function importJSONFile(input) {
   reader.onload = function(e) {
     try {
       var parsed = JSON.parse(e.target.result);
-      if (!parsed.products || !parsed.customers || !parsed.invoices) throw new Error("Cấu trúc file không đúng");
-      if (!confirm("Khôi phục từ file " + file.name + "? Dữ liệu hiện tại trên máy sẽ được thay thế.")) return;
+      if (!validDB(parsed)) throw new Error("Thiếu dữ liệu, sai cấu trúc hoặc trùng mã.");
+      if (!confirm("Khôi phục từ file " + file.name + "? Dữ liệu hiện tại sẽ được thay thế và đồng bộ lên cloud khi kết nối.")) return;
       state.db = parsed;
-      saveDB(); render();
+      if (!saveDB()) return;
+      render();
       toast("Khôi phục dữ liệu JSON thành công!");
     } catch (err) {
       toast("Lỗi đọc file JSON: " + err.message, "err");
@@ -3135,11 +3164,15 @@ function exportExcel(kind) {
 }
 async function resetToSeed() {
   if (!confirm("Bạn CHẮC CHẮN muốn reset toàn bộ dữ liệu về bản Excel gốc? Mọi hóa đơn/phiếu thu mới thêm sẽ bị xóa!")) return;
-  if (!confirm("Xác nhận lần 2: Khôi phục dữ liệu gốc ngay bây giờ?")) return;
+  if (!confirm("Dữ liệu khôi phục cũng sẽ được đồng bộ lên cloud. Tiếp tục?")) return;
   try {
     if(!window.gpSync)throw Error("Cần đăng nhập quản trị để tải dữ liệu gốc");
-    state.db = await gpSync.originalSeed();
-    saveDB(); render();
+    var before = JSON.stringify(state.db);
+    var original = await gpSync.originalSeed();
+    if (JSON.stringify(state.db) !== before) throw Error("Dữ liệu vừa thay đổi. Hãy kiểm tra lại.");
+    state.db = original;
+    if (!saveDB()) return;
+    render();
   } catch(e) { toast(e.message || "Không tải được dữ liệu gốc","err"); return; }
   toast("Đã khôi phục dữ liệu gốc từ Excel!", "warn");
 }
@@ -3154,8 +3187,8 @@ document.addEventListener("keydown", function(e) {
   render();
 })();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
-<script src="./sync.js?v=7" onerror="document.getElementById('gp-first-run').classList.remove('hidden');document.getElementById('gp-first-status').textContent='Không tải được mã đồng bộ. Mở lại khi có Internet.';document.getElementById('gp-first-submit').disabled=true;document.getElementById('gp-first-retry').onclick=function(){location.reload()};"></script>
+<script src="./vendor/supabase-2.49.4/supabase.js"></script>
+<script src="./sync.js?v=8" onerror="document.getElementById('gp-first-run').classList.remove('hidden');document.getElementById('gp-first-status').textContent='Không tải được mã đồng bộ. Mở lại khi có Internet.';document.getElementById('gp-first-submit').disabled=true;document.getElementById('gp-first-retry').onclick=function(){location.reload()};"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function() {

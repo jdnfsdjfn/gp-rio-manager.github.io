@@ -7,7 +7,7 @@
 <main><section id="login" class="card login"><h1>Đăng nhập nhân viên</h1><p class="muted">Sử dụng tài khoản được quản trị viên cấp quyền.</p><form id="login-form"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Mật khẩu</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" style="margin-top:14px;width:100%" type="submit" id="sign-in">Đăng nhập</button></form><p id="login-msg" class="error" style="margin-top:10px"></p><p style="margin-top:12px"><a class="button" href="./">Về app Admin (máy tính / iPhone)</a></p></section>
 <section id="app" class="hide"><div class="row wrap"><h1 id="heading">Tổng quan</h1><button id="refresh">Làm mới</button></div><p class="status" id="status"></p><div id="admin" class="hide card"><h2>Quản lý quyền nhân viên</h2><p class="muted">Tạo người dùng tại Supabase Authentication → Users rồi sao chép UID. Chỉ Admin có quyền cấp hoặc thu hồi.</p><form id="grant-form"><label for="viewer-uid">UID tài khoản nhân viên</label><input id="viewer-uid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required><label for="viewer-label">Tên nhân viên</label><input id="viewer-label" maxlength="120" placeholder="Tên hiển thị"><button class="primary" style="margin-top:10px" type="submit">Cấp quyền chỉ xem</button></form><p class="status" id="admin-status"></p><div id="members"></div></div><div id="content"></div></section></main>
 <nav id="tabs" class="tabs hide" aria-label="Điều hướng"></nav>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="./vendor/supabase-2.49.4/supabase.js"></script>
 <script>
 "use strict";
 const OWNER="04b30c6c-2b43-40f3-95fb-79a37da2aa6b", PROJECT="https://xbwtofrknbshbxyrezae.supabase.co", KEY="sb_publishable_OVonEYg9VqNH0SZ8y6uT7Q_ObcNzMXl";
@@ -50,18 +50,51 @@ function render(){
  $("search")?.addEventListener("input",ev=>{query=ev.target.value;drawList();});
  drawList();
 }
+function hideData(message,status){
+ model=null;
+ revision=null;
+ $("content").innerHTML='<div class="card empty">'+e(message)+'</div>';
+ $("tabs").classList.add("hide");
+ $("status").textContent=status;
+}
 async function refresh(){
  if(!uid||busy)return;
- busy=true;try{
- const r=await client.from("gp_rio_readonly").select("revision,updated_at,payload").eq("id",1).maybeSingle();
- if(r.error)throw r.error;
- if(!r.data){model=null;revision=null;$("content").innerHTML='<div class="card empty">Tài khoản chưa được cấp quyền hoặc đã bị thu hồi. Liên hệ Admin.</div>';$("tabs").classList.add("hide");$("status").textContent="Không có quyền xem";return;}
- if(revision!==r.data.revision||!model){revision=r.data.revision;model=initModel(r.data.payload);render();}
- $("tabs").classList.remove("hide");$("status").textContent="Đã đồng bộ · Phiên bản "+revision+" · "+new Date(r.data.updated_at).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
- }catch(err){model=null;revision=null;$("content").innerHTML='<div class="card empty">Không kết nối được dữ liệu. Kiểm tra Internet, bấm Làm mới hoặc đăng xuất rồi đăng nhập lại.</div>';$("tabs").classList.add("hide");$("status").textContent="Chưa kết nối";}finally{busy=false;}
+ busy=true;
+ const account=uid,controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),20000);
+ const fetchRow=fields=>client.from("gp_rio_readonly").select(fields).eq("id",1)
+   .abortSignal(controller.signal).maybeSingle();
+ try{
+  const summary="revision,updated_at", full=summary+",payload";
+  // Check read access on every refresh, even when the data has not changed.
+  let r=await fetchRow(model?summary:full);
+  if(uid!==account)return;
+  if(r.error)throw r.error;
+  if(model&&r.data&&revision!==r.data.revision)r=await fetchRow(full);
+  if(uid!==account)return;
+  if(r.error)throw r.error;
+  if(!r.data){
+   hideData("Tài khoản chưa được cấp quyền hoặc đã bị thu hồi. Liên hệ Admin.","Không có quyền xem");
+   return;
+  }
+  if(!model||revision!==r.data.revision){
+   model=initModel(r.data.payload);
+   revision=r.data.revision;
+   render();
+  }
+  $("tabs").classList.remove("hide");
+  $("status").textContent="Đã đồng bộ · Phiên bản "+revision+" · "+new Date(r.data.updated_at).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});
+ }catch(err){
+  if(uid===account)hideData("Không kết nối được dữ liệu. Kiểm tra Internet, bấm Làm mới hoặc đăng nhập lại.","Chưa kết nối");
+ }finally{
+  clearTimeout(timeout);
+  busy=false;
+  if(uid&&account!==uid)refresh();
+ }
 }
 async function members(){
  if(!isAdmin)return;const r=await client.from("gp_rio_viewers").select("user_id,label,created_at").order("created_at",{ascending:false});
+ if(!isAdmin)return;
  if(r.error){$("admin-status").textContent=r.error.message;return;}
  $("members").innerHTML=r.data.map(x=>'<div class="card row wrap"><div><b>'+e(x.label||"Nhân viên")+'</b><small style="display:block;overflow-wrap:anywhere">'+e(x.user_id)+'</small></div><button class="revoke danger" data-id="'+e(x.user_id)+'">Thu hồi</button></div>').join("")||'<p class="muted">Chưa cấp quyền nhân viên nào.</p>';
 }
@@ -79,6 +112,7 @@ if(!window.supabase){showLogin("Không tải được kết nối Supabase. Hãy
  $("content").onclick=ev=>{let b=ev.target.closest(".detail-btn");if(b&&model){selected=selected===b.dataset.id?null:b.dataset.id;drawList();}};
  $("grant-form").onsubmit=async ev=>{ev.preventDefault();if(!isAdmin)return;let id=$("viewer-uid").value.trim();if(!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)){ $("admin-status").textContent="UID không hợp lệ";return;}let r=await client.from("gp_rio_viewers").insert({user_id:id,label:$("viewer-label").value.trim()});$("admin-status").textContent=r.error?r.error.message:"Đã cấp quyền";if(!r.error){ev.target.reset();members();}};
  $("members").onclick=async ev=>{let b=ev.target.closest(".revoke");if(!b||!isAdmin||!confirm("Thu hồi quyền xem của nhân viên này?"))return;let r=await client.from("gp_rio_viewers").delete().eq("user_id",b.dataset.id);$("admin-status").textContent=r.error?r.error.message:"Đã thu hồi";members();};
+ client.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT")showLogin("Đã đăng xuất.");});
  client.auth.getSession().then(r=>r.error?showLogin("Không khôi phục được phiên đăng nhập."):session(r.data.session));
  setInterval(()=>{if(!document.hidden)refresh();},15000);window.addEventListener("focus",refresh);window.addEventListener("online",refresh);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
