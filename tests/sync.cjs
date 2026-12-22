@@ -313,6 +313,7 @@ async function run(engine, executablePath) {
         return !!getComputedStyle(nav).getPropertyValue("--primary") &&
           Array.from(document.fonts).some((f) => f.family === "Instrument" && f.status === "loaded");
       }));
+      assert.equal(await a.evaluate(() => DueDates.daysUntil("2026-11-20", "2026-12-22")), -32);
       assert.equal(await save(a, "offline"), true);
       await a.waitForFunction(() => navigator.serviceWorker.controller !== null);
       assert.ok(await a.evaluate(async () => !!(await caches.match(location.href))));

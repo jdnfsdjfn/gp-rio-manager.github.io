@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#003441"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./viewer.webmanifest?v=10"><link rel="apple-touch-icon" href="./xt-v4-192.png"><title>GP &amp; RIO — Nhân viên</title>
-<link rel="stylesheet" href="./interface.css?v=10"></head>
+<link rel="stylesheet" href="./interface.css?v=11"></head>
 <body class="staff">
 <header class="mast"><div class="mast-inner">
   <div class="logo"><span class="mark">XT</span><span>GP &amp; RIO<small>Xuân Trường</small></span></div>
@@ -35,6 +35,7 @@
 </section>
 <section id="app" class="hide"><div class="row wrap"><h1 id="heading">Tổng quan</h1><button id="refresh">Làm mới</button></div><p class="status" id="status" role="status"></p><div id="admin" class="hide card"><h2>Quản lý quyền nhân viên</h2><p class="muted">Tạo người dùng tại Supabase Authentication → Users rồi sao chép UID. Chỉ Admin có quyền cấp hoặc thu hồi.</p><form id="grant-form"><label for="viewer-uid">UID tài khoản nhân viên</label><input id="viewer-uid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required><label for="viewer-label">Tên nhân viên</label><input id="viewer-label" maxlength="120" placeholder="Tên hiển thị"><button class="primary" style="margin-top:10px" type="submit">Cấp quyền chỉ xem</button></form><p class="status" id="admin-status"></p><div id="members"></div></div><div id="content"></div></section></main>
 <script src="./vendor/supabase-2.49.4/supabase.js"></script>
+<script src="./due-dates.js?v=11"></script>
 <script>
 "use strict";
 const OWNER="04b30c6c-2b43-40f3-95fb-79a37da2aa6b", PROJECT="https://xbwtofrknbshbxyrezae.supabase.co", KEY="sb_publishable_OVonEYg9VqNH0SZ8y6uT7Q_ObcNzMXl";
@@ -73,7 +74,14 @@ function drawList(){
  if(active==="home"){body='<div class="grid">'+stat("Doanh thu",money(m.totals.revenue))+stat("Đã thu",money(m.totals.received),"green")+stat("Còn nợ (net)",money(m.totals.revenue-m.totals.received),"red")+stat("Nợ quá hạn",money(m.totals.late),"amber")+stat("Hóa đơn",m.invoices.length)+stat("Khách hàng",m.customers.length)+stat("Sản phẩm",m.stock.length)+stat("Mã âm kho",m.stock.filter(x=>x.remaining<0).length,"amber")+'</div><h2>Hóa đơn gần đây</h2>'+list(m.invoices.slice().reverse().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,5).map(invoiceCard));}
  if(active==="sales")body=list(m.invoices.slice().reverse().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).filter(x=>matches(x.id,x.name,x.status,x.items.map(i=>i.spName).join(" "))).map(invoiceCard));
  if(active==="customers")body=list(m.customers.filter(x=>matches(x.id,x.name,x.area,x.phone)).map(x=>'<article class="card"><small>'+e(x.id)+' · '+e(x.area||"")+'</small><h3>'+e(x.name)+'</h3><p>'+e(x.phone||"Chưa có số điện thoại")+'</p><small>'+e(x.address||"")+'</small></article>'));
- if(active==="debt")body=list(m.debt.filter(x=>matches(x.id,x.name)&&x.remaining!==0).sort((a,b)=>b.remaining-a.remaining).map(x=>'<article class="card"><h3>'+e(x.name)+'</h3><small>'+e(x.id)+'</small><div class="row wrap"><div><small>Còn nợ</small><div class="amount red">'+money(x.remaining)+'</div></div><div><small>Quá hạn</small><b class="amber">'+money(x.late)+'</b></div></div></article>'));
+ if(active==="debt"){
+  const dates=DueDates.byCustomer(m.invoices);
+  body=list(m.debt.filter(x=>matches(x.id,x.name)&&x.remaining!==0).sort((a,b)=>b.remaining-a.remaining).map(x=>
+    '<article class="card"><h3>'+e(x.name)+'</h3><small>'+e(x.id)+'</small><div class="row wrap">'+
+    '<div><small>Còn nợ</small><div class="amount red">'+money(x.remaining)+'</div></div>'+
+    '<div><small>Quá hạn</small><b class="amber">'+money(x.late)+'</b></div></div>'+
+    '<div class="detail debt-dates"><small>Ngày đến hạn</small><div>'+DueDates.display(dates.get(x.id),m.day)+'</div></div></article>'));
+ }
  if(active==="stock")body=list(m.stock.filter(x=>matches(x.id,x.name,x.status)).map(x=>'<article class="card"><small>'+e(x.id)+'</small><h3>'+e(x.name)+'</h3><div class="row wrap"><div><small>Tồn kho</small><div class="amount '+(x.remaining<0?"red":"green")+'">'+qty(x.remaining)+' '+e(x.unit)+'</div></div><span class="badge">'+e(x.status)+'</span></div><small>Nhập '+qty(x.incoming)+' · Xuất '+qty(x.out)+'</small></article>'));
  $("results").innerHTML=body;
 }

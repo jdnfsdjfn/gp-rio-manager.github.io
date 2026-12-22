@@ -513,7 +513,7 @@ tbody tr:hover { background: var(--surface-2); }
   .print-sheet.a5 td,.print-sheet.a5 th {padding:4px}
 }
 </style>
-<link rel="stylesheet" href="./interface.css?v=10">
+<link rel="stylesheet" href="./interface.css?v=11">
 </head>
 <body class="notranslate">
 <div class="app">
@@ -579,6 +579,7 @@ tbody tr:hover { background: var(--surface-2); }
 <div class="chart-tooltip" id="chart-tooltip"></div>
 <div class="toast-wrap" id="toast-wrap" role="status"></div>
 
+<script src="./due-dates.js?v=11"></script>
 <script>
 "use strict";
 
@@ -1654,6 +1655,7 @@ function viewDebt(M) {
 }
 
 function renderDebtSummary(M) {
+  var dates = DueDates.byCustomer(M.invRows);
   var f = state.filters;
   var areas = Array.from(new Set(state.db.customers.map(function(c) { return c.area; }).filter(Boolean))).sort();
   var qn = norm(f.debtQ);
@@ -1689,10 +1691,10 @@ function renderDebtSummary(M) {
     '<span>Quá hạn: <b class="num text-red">' + fmtMoney(sumOver) + '</b></span>' +
   '</div>';
 
-  html += '<div class="table-wrap"><table><thead><tr>' +
+  html += '<div class="table-wrap"><table class="debt-summary"><thead><tr>' +
     '<th>Mã KH</th><th>Khách hàng</th><th>Khu vực</th><th class="text-center">Số HĐ</th>' +
     '<th class="text-right">Tổng mua</th><th class="text-right">Đã TT</th><th class="text-right">Còn nợ</th>' +
-    '<th class="text-right">Quá hạn</th><th class="text-right">Hạn mức</th><th class="text-right">Thao tác</th></tr></thead><tbody>';
+    '<th>Ngày đến hạn</th><th class="text-right">Quá hạn</th><th class="text-right">Hạn mức</th><th class="text-right">Thao tác</th></tr></thead><tbody>';
   list.forEach(function(c) {
     var warn = "";
     if (c.limit > 0 && c.remaining > c.limit) warn = '<span class="badge b-red">Vượt HM</span>';
@@ -1707,6 +1709,7 @@ function renderDebtSummary(M) {
       '<td class="text-right num">' + fmtMoney(c.totalBuy) + '</td>' +
       '<td class="text-right num text-emerald">' + fmtMoney(c.totalPaid) + '</td>' +
       '<td class="text-right num fw-700 ' + (c.remaining > 0 ? "text-amber" : "text-muted") + '">' + fmtMoney(c.remaining) + '</td>' +
+      '<td class="debt-dates">' + DueDates.display(dates.get(c.id), M.today) + '</td>' +
       '<td class="text-right num fw-700 ' + (c.overdue > 0 ? "text-red" : "text-muted") + '">' + fmtMoney(c.overdue) + '</td>' +
       '<td class="text-right num text-muted">' + (c.limit > 0 ? fmtMoney(c.limit) : "Chưa đặt") + '</td>' +
       '<td class="text-right"><div class="flex gap-2" style="justify-content:flex-end">' +
@@ -1795,12 +1798,14 @@ function renderDebtLedger(M) {
     kpiCard("Trong đó quá hạn", fmtMoney(cs.overdue), cs.overdue > 0 ? "Cần ưu tiên thu hồi" : "Không có hóa đơn quá hạn", cs.overdue > 0 ? "var(--red)" : "var(--emerald)") +
   '</div>';
 
-  html += '<div class="grid-2">' +
-    '<div class="table-wrap"><div style="padding:10px 12px;font-weight:700;border-bottom:1px solid var(--border)">Danh sách hóa đơn</div><table><thead><tr><th>Mã HĐ</th><th>Ngày</th><th class="text-right">Tổng tiền</th><th class="text-right">Đã thu</th><th class="text-right">Còn nợ</th><th>Trạng thái</th><th></th></tr></thead><tbody>' +
+  html += '<div class="ledger-lists">' +
+    '<div class="table-wrap"><div style="padding:10px 12px;font-weight:700;border-bottom:1px solid var(--border)">Danh sách hóa đơn</div><table class="ledger-invoices"><thead><tr><th>Mã HĐ</th><th>Ngày HĐ</th><th>Ngày đến hạn</th><th class="text-right">Tổng tiền</th><th class="text-right">Đã thu</th><th class="text-right">Còn nợ</th><th>Trạng thái</th><th></th></tr></thead><tbody>' +
     (invs.length ? invs.map(function(r) {
       var bc = r.status === "Đã thanh toán" ? "b-green" : r.status === "Quá hạn" ? "b-red" : "b-amber";
-      return '<tr><td class="mono fw-600">' + esc(r.id) + '</td><td class="num">' + fmtDate(r.date) + '</td><td class="text-right num">' + fmtMoney(r.total) + '</td><td class="text-right num text-emerald">' + fmtMoney(r.totalPaid) + '</td><td class="text-right num fw-700 ' + (r.remaining > 0 ? "text-red" : "") + '">' + fmtMoney(r.remaining) + '</td><td><span class="badge ' + bc + '">' + esc(r.status) + '</span></td><td class="text-right">' + (r.remaining > 0 ? '<button class="btn btn-xs btn-blue" onclick="openCollectionModal(' + idArgument(r.id) + ')">Thu</button>' : '') + '</td></tr>';
-    }).join("") : '<tr><td colspan="7" class="text-center text-muted" style="padding:18px">Chưa có hóa đơn</td></tr>') +
+      return '<tr><td class="mono fw-600">' + esc(r.id) + '</td><td class="num">' + fmtDate(r.date) + '</td>' +
+        '<td class="debt-dates">' + DueDates.display([r.dueDate], r.remaining > 0 ? M.today : null) + '</td>' +
+        '<td class="text-right num">' + fmtMoney(r.total) + '</td><td class="text-right num text-emerald">' + fmtMoney(r.totalPaid) + '</td><td class="text-right num fw-700 ' + (r.remaining > 0 ? "text-red" : "") + '">' + fmtMoney(r.remaining) + '</td><td><span class="badge ' + bc + '">' + esc(r.status) + '</span></td><td class="text-right">' + (r.remaining > 0 ? '<button class="btn btn-xs btn-blue" onclick="openCollectionModal(' + idArgument(r.id) + ')">Thu</button>' : '') + '</td></tr>';
+    }).join("") : '<tr><td colspan="8" class="text-center text-muted" style="padding:18px">Chưa có hóa đơn</td></tr>') +
     '</tbody></table></div>' +
     '<div class="table-wrap"><div style="padding:10px 12px;font-weight:700;border-bottom:1px solid var(--border)">Lịch sử phiếu thu</div><table><thead><tr><th>Mã PT</th><th>Ngày thu</th><th>HĐ</th><th class="text-right">Số tiền</th><th>Ghi chú</th></tr></thead><tbody>' +
     (colls.length ? colls.map(function(c) {
@@ -3027,19 +3032,18 @@ function csvCell(v) {
 }
 
 var excelHeaders = {
+ HanSomNhat:"Hạn sớm nhất còn nợ",SoNgayDenHan:"Số ngày đến hạn (âm = quá hạn)",TongTienHD:"Tổng tiền hóa đơn",
  MaHD:"Mã hóa đơn",NgayHD:"Ngày hóa đơn",MaKH:"Mã khách hàng",TenKH:"Tên khách hàng",MaSP:"Mã sản phẩm",TenSP:"Tên sản phẩm",DVT:"Đơn vị tính",SoLuong:"Số lượng",DonGiaBan:"Đơn giá bán",ThanhTien:"Thành tiền",GhiChuDong:"Ghi chú hàng",ThanhToanTrucTiep:"Thanh toán trực tiếp",HanTT:"Hạn thanh toán",TrangThaiHD:"Trạng thái hóa đơn",
  MaPT:"Mã phiếu thu",NgayThu:"Ngày thu",SoTienThu:"Số tiền thu",HinhThuc:"Hình thức",GhiChu:"Ghi chú",KhuVuc:"Khu vực",SoHD:"Số hóa đơn",TongMua:"Tổng mua",DaThu:"Đã thu",ConNo:"Còn nợ",NoQuaHan:"Nợ quá hạn",HanMuc:"Hạn mức",
  MaPN:"Mã phiếu nhập",NgayNhap:"Ngày nhập",DonGiaNhap:"Đơn giá nhập",NhaCungCap:"Nhà cung cấp",TonDau:"Tồn đầu kỳ",Nhap:"Nhập",Xuat:"Xuất",TonCuoi:"Tồn cuối kỳ",TonToiThieu:"Tồn tối thiểu",GiaVonBQ:"Giá vốn bình quân",GiaTriTon:"Giá trị tồn",TrangThai:"Trạng thái",
  MaCP:"Mã chi phí",Ngay:"Ngày",NoiDung:"Nội dung",PhanLoai:"Phân loại",SoTien:"Số tiền",GiaNhapDM:"Giá nhập danh mục",GiaBanDM:"Giá bán danh mục",NguoiLienHe:"Người liên hệ",SDT:"Số điện thoại",DiaChi:"Địa chỉ"
 };
 var excelSheetNames={sales:"Sổ bán hàng",collections:"Phiếu thu nợ",debt:"Công nợ",imports:"Nhập hàng",inventory:"Tồn kho",expenses:"Chi phí",products:"Sản phẩm",customers:"Khách hàng"};
-function writeExcelReport(kind,headers,rows,name) {
-  if(typeof ExcelJS==="undefined") { toast("Không tải được thư viện Excel. Kiểm tra kết nối mạng và tải lại trang.","err"); return; }
-  var book=new ExcelJS.Workbook();
-  var sheet=book.addWorksheet(excelSheetNames[kind]||"Báo cáo",{views:[{state:"frozen",ySplit:1}]});
-  var dates=new Set(["NgayHD","NgayThu","NgayNhap","Ngay","HanTT"]);
-  var money=new Set(["DonGiaBan","ThanhTien","ThanhToanTrucTiep","SoTienThu","TongMua","DaThu","ConNo","NoQuaHan","HanMuc","DonGiaNhap","GiaVonBQ","GiaTriTon","SoTien","GiaNhapDM","GiaBanDM"]);
-  var counts=new Set(["SoLuong","SoHD","TonDau","Nhap","Xuat","TonCuoi","TonToiThieu"]);
+function addReportSheet(book,title,headers,rows) {
+  var sheet=book.addWorksheet(title,{views:[{state:"frozen",ySplit:1}]});
+  var dates=new Set(["HanSomNhat","NgayHD","NgayThu","NgayNhap","Ngay","HanTT"]);
+  var money=new Set(["TongTienHD","DonGiaBan","ThanhTien","ThanhToanTrucTiep","SoTienThu","TongMua","DaThu","ConNo","NoQuaHan","HanMuc","DonGiaNhap","GiaVonBQ","GiaTriTon","SoTien","GiaNhapDM","GiaBanDM"]);
+  var counts=new Set(["SoNgayDenHan","SoLuong","SoHD","TonDau","Nhap","Xuat","TonCuoi","TonToiThieu"]);
   var labels=headers.map(function(h){return excelHeaders[h]||h;});
   sheet.addRow(labels);
   rows.forEach(function(row){
@@ -3063,7 +3067,7 @@ function writeExcelReport(kind,headers,rows,name) {
     col.width=Math.min(55,Math.max(money.has(h)?21:dates.has(h)?17:12,widest));
     if(dates.has(h))col.numFmt="dd/mm/yyyy";
     if(money.has(h))col.numFmt='#,##0" ₫"';
-    if(counts.has(h))col.numFmt="#,##0.##";
+    if(counts.has(h))col.numFmt=h==="SoNgayDenHan"?"0":"#,##0.##";
   });
   sheet.eachRow(function(row,n){
     row.height=n===1?32:24;
@@ -3080,6 +3084,18 @@ function writeExcelReport(kind,headers,rows,name) {
     }
   });
   if(headers.length)sheet.autoFilter={from:{row:1,column:1},to:{row:Math.max(1,sheet.rowCount),column:headers.length}};
+}
+
+function writeExcelReport(kind,headers,rows,name,M) {
+  if(typeof ExcelJS==="undefined") { toast("Không tải được thư viện Excel. Kiểm tra kết nối mạng và tải lại trang.","err"); return; }
+  var book=new ExcelJS.Workbook();
+  addReportSheet(book,excelSheetNames[kind]||"Báo cáo",headers,rows);
+  if (kind === "debt") {
+    addReportSheet(book,"Theo hóa đơn",
+      ["MaHD","NgayHD","MaKH","TenKH","HanTT","TongTienHD","DaThu","ConNo","SoNgayDenHan","TrangThai"],
+      M.invRows.map(r => [r.id,r.date,r.customerId,r.customerName,r.dueDate,r.total,r.totalPaid,r.remaining,
+        r.remaining > 0 ? DueDates.daysUntil(r.dueDate, M.today) : null,r.status]));
+  }
   book.xlsx.writeBuffer().then(function(buffer){
     downloadBlob(buffer,name,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
     toast("Đã xuất file "+name);
@@ -3118,7 +3134,7 @@ async function exportExcel(kind) {
     try { await loadExcelLibrary(); }
     catch (err) { toast(err.message, "err"); return; }
   }
-  var M = lastMetrics || computeMetrics();
+  var M = lastMetrics && lastMetrics.today === todayStr() ? lastMetrics : computeMetrics();
   var headers = [], rows = [], name = "GP_RIO_" + kind + "_" + todayStr() + ".xlsx";
   if (kind === "sales") {
     headers = ["MaHD","NgayHD","MaKH","TenKH","MaSP","TenSP","DVT","SoLuong","DonGiaBan","ThanhTien","GhiChuDong","ThanhToanTrucTiep","HanTT","TrangThaiHD"];
@@ -3133,10 +3149,13 @@ async function exportExcel(kind) {
       rows.push([c.id, c.date, c.invoiceId, c.customerId, M.custMap[c.customerId] ? M.custMap[c.customerId].name : "", c.amount, c.method, c.note]);
     });
   } else if (kind === "debt") {
-    headers = ["MaKH","TenKH","KhuVuc","SoHD","TongMua","DaThu","ConNo","NoQuaHan","HanMuc"];
+    var dates = DueDates.byCustomer(M.invRows);
+    headers = ["MaKH","TenKH","KhuVuc","SoHD","TongMua","DaThu","ConNo","NoQuaHan","HanMuc","HanSomNhat","SoNgayDenHan"];
     Object.keys(M.custStats).forEach(function(k) {
       var c = M.custStats[k];
-      rows.push([c.id, c.name, c.area, c.invCount, c.totalBuy, c.totalPaid, c.remaining, c.overdue, c.limit]);
+      var earliest = dates.get(c.id)?.[0];
+      rows.push([c.id, c.name, c.area, c.invCount, c.totalBuy, c.totalPaid, c.remaining, c.overdue, c.limit,
+        earliest, DueDates.daysUntil(earliest, M.today)]);
     });
   } else if (kind === "imports") {
     headers = ["MaPN","NgayNhap","MaSP","TenSP","SoLuong","DonGiaNhap","ThanhTien","NhaCungCap","GhiChu"];
@@ -3158,7 +3177,7 @@ async function exportExcel(kind) {
     headers = ["MaKH","TenKH","NguoiLienHe","SDT","DiaChi","KhuVuc","HanMuc","GhiChu"];
     state.db.customers.forEach(function(c) { rows.push([c.id, c.name, c.contact, c.phone, c.address, c.area, c.limit||0, c.note]); });
   }
-  writeExcelReport(kind, headers, rows, name);
+  writeExcelReport(kind, headers, rows, name, M);
 }
 async function resetToSeed() {
   if (!confirm("Bạn CHẮC CHẮN muốn reset toàn bộ dữ liệu về bản Excel gốc? Mọi hóa đơn/phiếu thu mới thêm sẽ bị xóa!")) return;

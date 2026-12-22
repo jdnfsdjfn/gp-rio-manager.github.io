@@ -65,6 +65,23 @@ for (let i = 0; i < 110; i++) {
     });
   if (i < 28) seed.collections.push({ id: "PT" + i, date, customerId, invoiceId: id, amount: 200000 });
 }
+// Same-day invoices share one date in the summary, but remain separate in the ledger.
+const dueSeed = {
+  ...seed,
+  collections: [],
+  invoices: ["2026-12-26", "", "2026-11-20", "2026-12-22", "2026-11-20", "2026-11-01"].map(
+    (dueDate, i) => ({
+      ...seed.invoices[i],
+      customerId: seed.customers[0].id,
+      date: "2026-10-01",
+      paidDirect: i === 5 ? 62000000 : 0,
+      dueDate,
+    }),
+  ),
+};
+const dueLabels = ["20/11/2026", "22/12/2026", "26/12/2026"];
+const dayLabels = ["Quá hạn 32 ngày", "Đến hạn hôm nay", "Còn 4 ngày"];
+
 async function main() {
   for (const [device, engine, width, height] of matrix) {
     if (process.argv[2] && process.argv[2] !== device) continue;
@@ -87,7 +104,7 @@ async function main() {
         const url = new URL(route.request().url());
         if (url.origin !== "http://localhost") return route.abort();
         const file = url.pathname.slice(1);
-        if (/^(index\.html|viewer\.html|interface\.css|fonts\/[\w-]+\.woff2|sync\.js|vendor\/[^/]+\/supabase\.js|[\w.-]+\.png)$/.test(file))
+        if (/^(index\.html|viewer\.html|interface\.css|fonts\/[\w-]+\.woff2|sync\.js|due-dates\.js|vendor\/[^/]+\/supabase\.js|[\w.-]+\.png)$/.test(file))
           return route.fulfill({ path: file });
         return route.abort();
       });
@@ -282,6 +299,25 @@ async function main() {
       assert.ok((await p.locator("#view-root").innerText()).includes("Chưa có khách hàng"));
       assert.deepEqual(errors, []);
       console.log(device, "PASS empty product and customer lists");
+      await p.clock.setFixedTime(new Date("2026-12-21T18:00:00Z")); // 22 December in Vietnam
+      await p.evaluate((data) => {
+        closeModal();
+        state.db = data;
+        goTab("debt", { sub: "summary" });
+      }, dueSeed);
+      const summary = p.locator(".debt-summary .debt-dates");
+      assert.deepEqual(await summary.locator("time").allTextContents(), dueLabels);
+      assert.deepEqual(await summary.locator(".due-date small").allTextContents(), dayLabels);
+      assert.equal(await summary.first().getAttribute("data-label"), "Ngày đến hạn");
+      await p.locator(".debt-summary button").first().click();
+      const dates = p.locator(".ledger-invoices .debt-dates");
+      assert.equal(await dates.count(), 6);
+      assert.equal(await dates.nth(1).textContent(), "—");
+      assert.equal(await dates.last().textContent(), "01/11/2026");
+      assert.equal(await dates.locator(".overdue").count(), 2);
+      assert.deepEqual(await p.evaluate(() => state.db.invoices), dueSeed.invoices);
+      console.log(device, "PASS summary and statement due dates, including undated, paid and due today");
+
       await p.goto("http://localhost/viewer.html");
       const viewerIssues = await p.evaluate((data) => {
         const problems = [];
@@ -296,6 +332,13 @@ async function main() {
         return problems;
       }, seed);
       assert.deepEqual(viewerIssues, []);
+      await p.evaluate((data) => {
+        model = initModel(data);
+        active = "debt";
+        render();
+      }, dueSeed);
+      assert.deepEqual(await p.locator(".debt-dates time").allTextContents(), dueLabels);
+      assert.deepEqual(await p.locator(".due-date small").allTextContents(), dayLabels);
       assert.deepEqual(errors, []);
       console.log(device, "PASS five staff screens");
     } finally {

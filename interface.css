@@ -525,3 +525,27 @@ button.rank-line:hover,button.pay-row:hover,.sales-ticket:hover{background:var(-
 @media (max-height:520px) and (max-width:900px){
  body:has(input:focus,textarea:focus) #primary-nav,body:has(input:focus) .tabs{display:none}
 }
+
+/* One date per outstanding payment deadline, in chronological order. */
+.ledger-lists{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.due-date{display:block;font-variant-numeric:tabular-nums;line-height:1.35}
+.due-date time{white-space:nowrap;font-weight:600}
+.due-date small{display:block;font-size:11.5px;color:var(--muted)}
+.due-date.overdue,.due-date.overdue small{color:var(--red)}
+.due-date.soon,.due-date.soon small{color:var(--amber)}
+.due-date+.due-date{margin-top:5px}
+.staff .debt-dates>div{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:5px}
+.staff .debt-dates .due-date{margin:0}
+@media(min-width:901px){
+ .debt-summary td:last-child .btn{white-space:nowrap}
+ .debt-summary td:nth-child(2){max-width:215px;overflow-wrap:anywhere}
+ .debt-summary td:nth-child(3){min-width:68px}
+ .debt-summary .debt-dates{min-width:108px}
+ .debt-summary th,.debt-summary td{padding-inline:7px}
+ .debt-summary td:first-child.mono{min-width:60px}
+}
+@media(min-width:901px) and (max-width:1080px){
+ .debt-summary th,.debt-summary td{padding-inline:4px}
+ .debt-summary .debt-dates{min-width:98px}
+ .debt-summary td:last-child .flex{flex-wrap:wrap}
+}
