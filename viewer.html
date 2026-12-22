@@ -1,11 +1,29 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101a2d"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./viewer.webmanifest"><link rel="apple-touch-icon" href="./xt-lubricant-icon-v4.png"><title>GP &amp; RIO — Nhân viên</title>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101a2d"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./viewer.webmanifest?v=5"><link rel="apple-touch-icon" href="./xt-v4-192.png"><title>GP &amp; RIO — Nhân viên</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b1221;color:#eef4fc;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}header{position:sticky;top:0;z-index:5;background:#101a2d;border-bottom:1px solid #29384a;padding:14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:11px;flex-wrap:wrap}header img{width:44px;height:44px;border-radius:12px}header strong{font-size:17px}header small{display:block;color:#a1b1c8}main{max-width:1000px;margin:auto;padding:18px 14px 100px}button,input,select{font:inherit}button,a.button{border:1px solid #354359;background:#223248;color:#edf4ff;padding:10px 13px;border-radius:11px;font-weight:650;cursor:pointer;text-decoration:none;display:inline-block}button.primary{background:#6ae6a6;color:#09291e;border-color:#6ae6a6}button:disabled{opacity:.5;cursor:not-allowed}input,select{background:#0b1221;color:#f2f5fb;border:1px solid #38475c;border-radius:10px;padding:12px;width:100%;font-size:16px}label{display:block;color:#b7c5d7;font-size:12px;margin:12px 0 4px}h1,h2,h3,p{margin:0}h1{font-size:22px}h2{font-size:18px;margin:14px 0}h3{font-size:15px}small,.muted{color:#a1b1c8}.card{border:1px solid #29394d;background:#182538;border-radius:15px;padding:15px;margin:9px 0}.login{max-width:430px;margin:8vh auto}.badge{font-size:11px;font-weight:750;color:#6ae6a6;background:#164035;padding:5px 9px;border-radius:999px;white-space:nowrap}.status{font-size:11px;color:#a1b1c8;margin:7px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid>.card{margin:0}.amount{font-size:19px;font-weight:800;overflow-wrap:anywhere;color:#eef4fc}.green{color:#6ae6a6}.red{color:#ff8a99}.amber{color:#f9ce78}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.wrap{flex-wrap:wrap}.card b{overflow-wrap:anywhere}.ticket{display:grid;gap:8px}.ticket small{display:block}.ticket .badge{color:#ffd583;background:#443821}.ticket .badge.paid{color:#6ae6a6;background:#164035}.ticket .badge.late{color:#ff9da9;background:#482731}.item{padding:9px 0;border-top:1px solid #314154}.search{margin:12px 0}.tabs{position:fixed;bottom:0;left:0;right:0;background:#101a2d;border-top:1px solid #29384a;padding:8px 5px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:10}.tabs button{font-size:11px;padding:10px 3px;border:0;background:transparent;color:#b7c5d7}.tabs button.active{color:#6ae6a6;background:#164035}.hide{display:none!important}.error{color:#ff9da9}.admin-controls{margin-top:12px}.list{display:grid;gap:4px}.list>.card{margin:0}.empty{text-align:center;padding:22px;color:#a1b1c8}.section-head{margin-bottom:12px}.header-actions{margin-left:auto}.detail{display:none}.detail.open{display:block}.danger{color:#ff9da9} @media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs{max-width:700px;margin:auto;border-radius:16px 16px 0 0}.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+header {padding-top:max(12px,env(safe-area-inset-top));padding-right:max(14px,env(safe-area-inset-right))}
+main {padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+.list,.list .ticket {grid-template-columns:minmax(0,1fr)}
+.card {min-width:0;overflow-wrap:anywhere}
+.list>.card {content-visibility:auto;contain-intrinsic-size:auto 156px}
+.tabs button {min-height:44px}
+@media(min-width:700px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){
+ header{padding: max(10px,env(safe-area-inset-top)) 12px 10px;gap:7px}
+ header img{width:36px;height:36px}header strong{font-size:15px}header small{font-size:11px}
+ header .badge{font-size:10px;padding:4px 6px}
+ #logout{font-size:12px;padding:8px 9px;min-height:40px}
+ .header-actions:has(#logout.hide){display:none}
+ .amount{font-size:16px}
+ .grid>.card{padding:12px}
+}
+@media(max-width:365px){header small{display:none}header img{width:30px;height:30px}header strong{font-size:13px}}
+@media(max-height:500px){header{position:static}}
 </style></head><body>
-<header><img src="./xt-lubricant-icon-v4.png" alt=""><div><strong>GP &amp; RIO</strong><small>Xuân Trường Lubricant</small></div><span class="badge">CHỈ XEM</span><div class="header-actions"><button id="logout" class="hide">Đăng xuất</button></div></header>
+<header><img src="./xt-v4-192.png" alt=""><div><strong>GP &amp; RIO</strong><small>Xuân Trường Lubricant</small></div><span class="badge">CHỈ XEM</span><div class="header-actions"><button id="logout" class="hide">Đăng xuất</button></div></header>
 <main><section id="login" class="card login"><h1>Đăng nhập nhân viên</h1><p class="muted">Sử dụng tài khoản được quản trị viên cấp quyền.</p><form id="login-form"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Mật khẩu</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" style="margin-top:14px;width:100%" type="submit" id="sign-in">Đăng nhập</button></form><p id="login-msg" class="error" style="margin-top:10px"></p><p style="margin-top:12px"><a class="button" href="./">Về app Admin (máy tính / iPhone)</a></p></section>
-<section id="app" class="hide"><div class="row wrap"><h1 id="heading">Tổng quan</h1><button id="refresh">Làm mới</button></div><p class="status" id="status"></p><div id="admin" class="hide card"><h2>Quản lý quyền nhân viên</h2><p class="muted">Tạo người dùng tại Supabase Authentication → Users rồi sao chép UID. Chỉ Admin có quyền cấp hoặc thu hồi.</p><form id="grant-form"><label for="viewer-uid">UID tài khoản nhân viên</label><input id="viewer-uid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required><label for="viewer-label">Tên nhân viên</label><input id="viewer-label" maxlength="120" placeholder="Tên hiển thị"><button class="primary" style="margin-top:10px" type="submit">Cấp quyền chỉ xem</button></form><p class="status" id="admin-status"></p><div id="members"></div></div><div id="content"></div></section></main>
+<section id="app" class="hide"><div class="row wrap"><h1 id="heading">Tổng quan</h1><button id="refresh">Làm mới</button></div><p class="status" id="status" role="status"></p><div id="admin" class="hide card"><h2>Quản lý quyền nhân viên</h2><p class="muted">Tạo người dùng tại Supabase Authentication → Users rồi sao chép UID. Chỉ Admin có quyền cấp hoặc thu hồi.</p><form id="grant-form"><label for="viewer-uid">UID tài khoản nhân viên</label><input id="viewer-uid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required><label for="viewer-label">Tên nhân viên</label><input id="viewer-label" maxlength="120" placeholder="Tên hiển thị"><button class="primary" style="margin-top:10px" type="submit">Cấp quyền chỉ xem</button></form><p class="status" id="admin-status"></p><div id="members"></div></div><div id="content"></div></section></main>
 <nav id="tabs" class="tabs hide" aria-label="Điều hướng"></nav>
 <script src="./vendor/supabase-2.49.4/supabase.js"></script>
 <script>
@@ -13,28 +31,35 @@
 const OWNER="04b30c6c-2b43-40f3-95fb-79a37da2aa6b", PROJECT="https://xbwtofrknbshbxyrezae.supabase.co", KEY="sb_publishable_OVonEYg9VqNH0SZ8y6uT7Q_ObcNzMXl";
 const $=id=>document.getElementById(id);
 const e=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const n=x=>Number(x)||0, money=x=>Math.round(n(x)).toLocaleString("vi-VN")+" đ", qty=x=>n(x).toLocaleString("vi-VN");
+const numberFormat=new Intl.NumberFormat("vi-VN");
+const n=x=>Number(x)||0, money=x=>numberFormat.format(Math.round(n(x)))+" đ", qty=x=>numberFormat.format(n(x));
 const date=x=>/^\d{4}-\d{2}-\d{2}$/.test(x||"")?x.split("-").reverse().join("/"):"—";
-const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Ho_Chi_Minh",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const dateFormat=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Ho_Chi_Minh",year:"numeric",month:"2-digit",day:"2-digit"});
+const today=()=>dateFormat.format(new Date());
 const tabs=[["home","Tổng quan"],["sales","Hóa đơn"],["customers","Khách hàng"],["debt","Công nợ"],["stock","Tồn kho"]];
 let client,uid=null,isAdmin=false,model=null,active="home",query="",busy=false,revision=null,selected=null;
 function showLogin(msg){model=null;uid=null;isAdmin=false;revision=null;selected=null;$("app").classList.add("hide");$("tabs").classList.add("hide");$("admin").classList.add("hide");$("logout").classList.add("hide");$("login").classList.remove("hide");$("login-msg").textContent=msg||"";$("content").innerHTML="";$("members").innerHTML="";}
 function initModel(d){
+ const day=today();
  const customers=d.customers||[], products=d.products||[], cust=new Map(customers.map(c=>[c.id,c])), paid=new Map(), imported=new Map(), sold=new Map();
  (d.collections||[]).forEach(x=>paid.set(x.invoiceId,(paid.get(x.invoiceId)||0)+n(x.amount)));
  (d.imports||[]).forEach(x=>{let k=String(x.spId||"").trim();imported.set(k,(imported.get(k)||0)+n(x.qty));});
- const invoices=(d.invoices||[]).map(x=>{let total=0,count=0;const items=x.items||[];items.forEach(i=>{total+=n(i.qty)*n(i.price);count+=n(i.qty);sold.set(i.spId,(sold.get(i.spId)||0)+n(i.qty));});let received=n(x.paidDirect)+(paid.get(x.id)||0),remaining=total-received;return {...x,items,total,count,received,remaining,name:cust.get(x.customerId)?.name||x.customerId,status:total===0&&remaining===0?"HĐ mẫu":remaining<=0?"Đã thanh toán":x.dueDate&&x.dueDate<today()?"Quá hạn":"Đang nợ"};}).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(parseInt(String(b.id).split("-").pop())||0)-(parseInt(String(a.id).split("-").pop())||0));
+ const invoices=(d.invoices||[]).map(x=>{let total=0,count=0;const items=x.items||[];items.forEach(i=>{total+=n(i.qty)*n(i.price);count+=n(i.qty);sold.set(i.spId,(sold.get(i.spId)||0)+n(i.qty));});let received=n(x.paidDirect)+(paid.get(x.id)||0),remaining=total-received;return {...x,items,total,count,received,remaining,name:cust.get(x.customerId)?.name||x.customerId,status:total===0&&remaining===0?"HĐ mẫu":remaining<=0?"Đã thanh toán":x.dueDate&&x.dueDate<day?"Quá hạn":"Đang nợ"};}).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(parseInt(String(b.id).split("-").pop())||0)-(parseInt(String(a.id).split("-").pop())||0));
  const debt=new Map(customers.map(c=>[c.id,{...c,total:0,received:0,remaining:0,late:0}]));
  invoices.forEach(x=>{if(!debt.has(x.customerId))debt.set(x.customerId,{id:x.customerId,name:x.name,total:0,received:0,remaining:0,late:0});let c=debt.get(x.customerId);c.total+=x.total;c.received+=x.received;c.remaining+=x.remaining;if(x.status==="Quá hạn")c.late+=x.remaining;});
  const stock=products.map(x=>{let incoming=imported.get(x.id)||0,out=sold.get(x.id)||0,remaining=n(x.opening)+incoming-out;return {...x,incoming,out,remaining,status:remaining<0?"Âm kho":remaining===0?"Hết hàng":n(x.minStock)>0&&remaining<=n(x.minStock)?"Sắp hết":"Còn hàng"};});
- return {customers,invoices,debt:[...debt.values()],stock,totals:{revenue:invoices.reduce((a,x)=>a+x.total,0),received:invoices.reduce((a,x)=>a+n(x.paidDirect),0)+[...paid.values()].reduce((a,x)=>a+x,0),late:invoices.filter(x=>x.status==="Quá hạn").reduce((a,x)=>a+x.remaining,0)}};
+ return {day,customers,invoices,debt:[...debt.values()],stock,totals:{revenue:invoices.reduce((a,x)=>a+x.total,0),received:invoices.reduce((a,x)=>a+n(x.paidDirect),0)+[...paid.values()].reduce((a,x)=>a+x,0),late:invoices.filter(x=>x.status==="Quá hạn").reduce((a,x)=>a+x.remaining,0)}};
 }
-function matches(...parts){return parts.join(" ").toLocaleLowerCase("vi-VN").includes(query.toLocaleLowerCase("vi-VN"));}
+function normalized(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d");}
+let searchTimer, searchTerm="";
+function matches(...parts){return !searchTerm || normalized(parts.join(" ")).includes(searchTerm);}
 function stat(label,value,cls=""){return '<div class="card"><small>'+e(label)+'</small><div class="amount '+cls+'">'+e(value)+'</div></div>';}
 function list(items){return '<div class="list">'+(items.length?items.join(""):'<div class="card empty">Không có dữ liệu phù hợp.</div>')+'</div>';}
 function invoiceCard(x){return '<article class="card ticket"><div class="row"><b>'+e(x.id)+'</b><span class="badge '+(x.status==="Quá hạn"?"late":x.remaining<=0?"paid":"")+'">'+e(x.status)+'</span></div><small>'+date(x.date)+' · Hạn: '+date(x.dueDate)+'</small><h3>'+e(x.name)+'</h3><div class="row wrap"><div><small>Tổng tiền</small><b>'+money(x.total)+'</b></div><div><small>Còn nợ</small><b class="'+(x.remaining>0?"red":"green")+'">'+money(x.remaining)+'</b></div><button class="detail-btn" data-id="'+e(x.id)+'" aria-expanded="'+(selected===x.id)+'">'+(selected===x.id?"Thu gọn":"Chi tiết")+'</button></div>'+(selected===x.id?'<div class="detail open"><small>Đã thu: '+money(x.received)+'</small>'+x.items.map(i=>'<div class="item"><b>'+e(i.spName||i.spId)+'</b><div class="row wrap"><small>'+qty(i.qty)+' '+e(i.unit)+' × '+money(i.price)+'</small><b>'+money(n(i.qty)*n(i.price))+'</b></div></div>').join("")+'</div>':'')+'</article>';}
 function drawList(){
  if(!model)return;
+ clearTimeout(searchTimer);
+ searchTerm=normalized(query.trim());
  let m=model,body="";
  if(active==="home"){body='<div class="grid">'+stat("Doanh thu",money(m.totals.revenue))+stat("Đã thu",money(m.totals.received),"green")+stat("Còn nợ (net)",money(m.totals.revenue-m.totals.received),"red")+stat("Nợ quá hạn",money(m.totals.late),"amber")+stat("Hóa đơn",m.invoices.length)+stat("Khách hàng",m.customers.length)+stat("Sản phẩm",m.stock.length)+stat("Mã âm kho",m.stock.filter(x=>x.remaining<0).length,"amber")+'</div><h2>Hóa đơn gần đây</h2>'+list(m.invoices.slice(0,5).map(invoiceCard));}
  if(active==="sales")body=list(m.invoices.filter(x=>matches(x.id,x.name,x.status,x.items.map(i=>i.spName).join(" "))).map(invoiceCard));
@@ -47,7 +72,7 @@ function render(){
  $("heading").textContent=tabs.find(x=>x[0]===active)[1];
  $("tabs").innerHTML=tabs.map(x=>'<button data-tab="'+x[0]+'" class="'+(active===x[0]?"active":"")+'">'+x[1]+'</button>').join("");
  $("content").innerHTML=(active!=="home"?'<input id="search" class="search" type="search" placeholder="Tìm kiếm…" aria-label="Tìm kiếm" value="'+e(query)+'">':'')+'<div id="results"></div>';
- $("search")?.addEventListener("input",ev=>{query=ev.target.value;drawList();});
+ $("search")?.addEventListener("input",ev=>{query=ev.target.value;clearTimeout(searchTimer);searchTimer=setTimeout(drawList,120);});
  drawList();
 }
 function hideData(message,status){
@@ -67,20 +92,21 @@ async function refresh(){
  try{
   const summary="revision,updated_at", full=summary+",payload";
   // Check read access on every refresh, even when the data has not changed.
-  let r=await fetchRow(model?summary:full);
+  const needsData=!model||model.day!==today();
+  let r=await fetchRow(needsData?full:summary);
   if(uid!==account)return;
   if(r.error)throw r.error;
-  if(model&&r.data&&revision!==r.data.revision)r=await fetchRow(full);
+  if(!needsData&&r.data&&revision!==r.data.revision)r=await fetchRow(full);
   if(uid!==account)return;
   if(r.error)throw r.error;
   if(!r.data){
    hideData("Tài khoản chưa được cấp quyền hoặc đã bị thu hồi. Liên hệ Admin.","Không có quyền xem");
    return;
   }
-  if(!model||revision!==r.data.revision){
+  if(needsData||revision!==r.data.revision){
    model=initModel(r.data.payload);
    revision=r.data.revision;
-   render();
+   if($("search") && $("results"))drawList();else render();
   }
   $("tabs").classList.remove("hide");
   $("status").textContent="Đã đồng bộ · Phiên bản "+revision+" · "+new Date(r.data.updated_at).toLocaleString("vi-VN",{timeZone:"Asia/Ho_Chi_Minh"});

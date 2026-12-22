@@ -702,9 +702,8 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
 
 .gp-cloud-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:11px;max-width:290px;overflow-wrap:anywhere}.sync-compare{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:var(--surface-2);padding:9px;border-radius:8px;font-size:11px}.gp-cloud-wrap .btn,.gp-cloud-wrap[data-status="attention"]{color:var(--amber)}.gp-cloud-wrap[data-status="ok"]{color:var(--emerald)}@media(max-width:820px){.gp-cloud-wrap{order:4;flex-basis:100%;max-width:100%}}@media print{.gp-cloud-wrap{display:none!important}}
 </style>
-<script defer src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
-<link rel="manifest" href="./manifest.webmanifest?v=4">
-<link rel="apple-touch-icon" href="./xt-lubricant-icon-v4.png">
+<link rel="manifest" href="./manifest.webmanifest?v=5">
+<link rel="apple-touch-icon" href="./xt-v4-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GP &amp; RIO">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -713,8 +712,114 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
 @media screen and (max-width:820px) {
   .topbar { padding-top: max(12px, env(safe-area-inset-top)); }
   .sidebar-foot { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
-  .content { padding-bottom: max(44px, calc(env(safe-area-inset-bottom) + 20px)); }
+
   .input, .select, .textarea, input[type="text"], input[type="number"], input[type="date"], select, textarea { font-size:16px; }
+}
+/* Keep wide reports inside their own scroll area and the editor in the viewport. */
+@media screen {
+  .game-sales, .sales-list { grid-template-columns:minmax(0,1fr); }
+  .sales-command, .sales-pills, .field, .field .flex, .field input, .field select,
+  .modal, .modal-body, .grid-2 > *, .grid-dash > *, .grid-3 > * { min-width:0; }
+  .field input:not([type=checkbox]), .field select, .toolbar select, .card select { max-width:100%; }
+  .field input[type=date] { width:100%; }
+  select.select, .line-table select {
+    -webkit-appearance:none; appearance:none; overflow:hidden; text-overflow:ellipsis;
+    white-space:nowrap; padding-right:28px;
+    background-color:var(--surface-2);
+    background-image:linear-gradient(45deg,transparent 50%,var(--text-dim) 50%),linear-gradient(135deg,var(--text-dim) 50%,transparent 50%);
+    background-size:5px 5px; background-repeat:no-repeat;
+    background-position:right 15px center,right 10px center;
+  }
+  .modal-head h3 { overflow-wrap:anywhere; }
+  .line-table input, .line-table select {
+    min-width:0; background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:7px;
+  }
+  .line-table { table-layout:fixed; }
+  .line-table td.num { white-space:normal; overflow-wrap:anywhere; }
+  .modal-body, .table-wrap, .print-sheet { overscroll-behavior:contain; }
+  .modal-body { scrollbar-gutter:stable; }
+  body:has(.modal-overlay), body:has(.gp-first-run:not(.hidden)) { overflow:hidden; }
+  .print-sheet { overflow-x:auto; color-scheme:light; }
+  .print-sheet .ps-head > div:first-child { min-width:0; overflow-wrap:anywhere; }
+  .toast-wrap { pointer-events:none; }
+  .ticket-id > div { min-width:0; }
+  .ticket-note,.row-summary > span,.kpi-value { overflow-wrap:anywhere; }
+  .gp-first-card, .gp-first-card form { grid-template-columns:minmax(0,1fr); }
+  .sales-ticket,.batch-card { content-visibility:auto; contain-intrinsic-size:auto 90px; }
+}
+@media screen and (max-width:900px) {
+  .game-sales .sales-ticket { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:9px; }
+  .game-sales .ticket-id {grid-column:1/3; grid-row:1}
+  .game-sales .ticket-status {grid-column:3; grid-row:1; justify-self:end}
+  .ticket-customer {grid-column:1/-1; grid-row:2}
+  .ticket-money {grid-column:1; grid-row:3}
+  .ticket-debt {grid-column:2; grid-row:3}
+  .game-sales .ticket-actions {grid-column:3; grid-row:3}
+  .sales-ticket { contain-intrinsic-size:auto 150px; }
+}
+@media screen and (max-width:820px) {
+  .topbar {padding:8px 12px;gap:6px 9px}
+  .topbar > .hamburger + div {flex:1 1 155px}
+  .topbar .page-sub, #topbar-actions:empty {display:none}
+  .topbar .page-title {font-size:16px;line-height:1.25}
+  #topbar-actions .btn {min-height:38px;padding:7px 10px}
+  .gp-cloud-wrap {font-size:12px;line-height:1.25}
+  .gp-cloud-wrap .btn {min-height:32px;padding:6px 9px}
+  .content {padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+  .form-grid,.form-grid-3,.grid-2,.grid-3,.grid-dash {grid-template-columns:minmax(0,1fr)}
+  .subtabs {max-width:100%;flex-wrap:wrap}
+  .toolbar {gap:8px}
+  .table-wrap .icon-btn,.modal-head .icon-btn {min-width:38px;min-height:38px}
+  .modal-overlay {padding:8px}
+  .modal {max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+  .modal-head,.modal-foot {padding:10px 14px}
+  .modal-foot .btn {white-space:normal;min-height:42px}
+  .modal-body {padding:12px}
+  .modal-body .line-table,.line-table tbody {display:block;min-width:0;width:100%}
+  .line-table thead {display:none}
+  .line-table tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:11px 8px}
+  .line-table tr + tr {border-top:2px solid var(--border)}
+  .line-table td {display:block;min-width:0;padding:0;border:0;text-align:left}
+  .line-table td:first-child, #inv-lines-body td:nth-child(6) {grid-column:1/-1}
+  .line-table td:last-child {grid-column:2;align-self:end;text-align:right}
+  .line-table td[data-label]::before {content:attr(data-label);display:block;font-size:12px;color:var(--text-dim);margin-bottom:4px;font-weight:600}
+  .line-table input,.line-table select {min-height:42px;font-size:16px;padding:8px}
+  .line-table select {padding-right:28px}
+  .line-table .icon-btn {width:42px; height:42px;font-size:22px}
+  .print-sheet {font-size:12px}
+  .print-sheet .ps-qr {width:88px;height:88px}
+  .print-sheet .ps-head {gap:6px}
+  .print-sheet .ps-head h1 {font-size:15px}
+  .print-sheet table {font-size:11px}
+  .print-sheet th,.print-sheet td {padding:5px 4px}
+  .print-sheet th {white-space:normal;letter-spacing:0}
+  .print-sheet td {overflow-wrap:anywhere}
+  .card .select,.toolbar .select {min-width:0!important}
+  .gp-first-run {padding:12px}
+  .gp-first-card {padding:18px;gap:10px}
+}
+@media screen and (max-width:380px) {
+  .game-sales .ticket-id .ticket-icon {display:none}
+  .game-sales .ticket-money b {font-size:12px}
+  .game-sales .sales-ticket {gap:8px 6px;padding:11px 8px}
+  .game-sales .ticket-actions {gap:4px}
+  .ticket-actions .ticket-pay {padding:6px;min-width:37px}
+  .modal-foot {gap:6px}
+  .modal-foot .btn {font-size:13px;padding:8px 10px}
+  #topbar-actions .btn {font-size:12px;padding:7px}
+}
+@media screen and (max-height:500px) {
+  .topbar {position:static}
+  .modal-head, .modal-foot {padding-block:5px}
+}
+@media print {
+  .print-sheet tr, .print-sheet .ps-sign {break-inside:avoid}
+  .print-sheet td.mono {white-space:normal;overflow-wrap:anywhere}
+  .print-sheet th {white-space:normal;letter-spacing:0}
+  .print-sheet.a5 {max-width:none;padding:0}
+  .print-sheet.a5 table {font-size:10px}
+  .print-sheet.a5 .ps-sign {font-size:11px}
+  .print-sheet.a5 td,.print-sheet.a5 th {padding:4px}
 }
 </style>
 </head>
@@ -755,7 +860,7 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
 
 <div id="gp-first-run" class="gp-first-run hidden no-print" role="dialog" aria-modal="true" aria-labelledby="gp-first-title">
   <div class="gp-first-card">
-    <img src="./xt-lubricant-icon-v4.png" alt="" width="76" height="76">
+    <img src="./xt-v4-192.png" alt="" width="76" height="76">
     <h2 id="gp-first-title">GP &amp; RIO Manager</h2>
     <p>Đăng nhập tài khoản Admin để tự động tải dữ liệu đã lưu từ Supabase về điện thoại hoặc máy tính mới.</p>
     <form id="gp-first-form">
@@ -771,7 +876,7 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
 </div>
 <div id="modal-root"></div>
 <div class="chart-tooltip" id="chart-tooltip"></div>
-<div class="toast-wrap" id="toast-wrap"></div>
+<div class="toast-wrap" id="toast-wrap" role="status"></div>
 
 <script>
 "use strict";
@@ -794,15 +899,15 @@ var state = {
   filters: {
     salesQ: "", salesStatus: "all", salesMonth: "all", salesCust: "all", salesSort: "dateDesc",
     collQ: "", collMonth: "all", collMethod: "all",
-    debtQ: "", debtFilter: "debt", debtArea: "all", ledgerCust: "KH008",
+    debtQ: "", debtFilter: "debt", debtArea: "all", ledgerCust: "",
     impQ: "", impMonth: "all", impFilter: "all",
     invQ: "", invFilter: "all",
     prodQ: "", prodFilter: "all",
     custQ: "", custArea: "all",
-    reportYear: "2026", profitHideZero: false, profitQ: "",
-    printType: "invoice", printInvId: "HD2026-65", printSize: "a4",
+    reportYear: "", profitHideZero: false, profitQ: "",
+    printType: "invoice", printInvId: "", printSize: "a4",
     printShowQR: true, printShowDebt: true, printShowWords: true,
-    printCustId: "KH008"
+    printCustId: ""
   },
   expandedBatches: {},
   theme: "dark"
@@ -834,13 +939,20 @@ function esc(s) {
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }
+// IDs can contain quotes. Encode the string literal and the HTML attribute separately.
+function idArgument(id) {
+  return esc(JSON.stringify(String(id)));
+}
+var moneyFormat = new Intl.NumberFormat("vi-VN");
+var quantityFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+var vnDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh", year:"numeric", month:"2-digit", day:"2-digit" });
 function fmtMoney(n) {
   var v = Math.round(Number(n) || 0);
   var sign = v < 0 ? "-" : "";
-  return sign + Math.abs(v).toLocaleString("vi-VN") + " đ";
+  return sign + moneyFormat.format(Math.abs(v)) + " đ";
 }
 function fmtNum(n) {
-  return (Number(n) || 0).toLocaleString("vi-VN", { maximumFractionDigits: 2 });
+  return quantityFormat.format(Number(n) || 0);
 }
 function fmtShortMoney(n) {
   var v = Number(n) || 0;
@@ -857,10 +969,7 @@ function fmtDate(d) {
   return parts[2] + "/" + parts[1] + "/" + parts[0];
 }
 function todayStr() {
-  var d = new Date();
-  var m = String(d.getMonth() + 1).padStart(2, "0");
-  var day = String(d.getDate()).padStart(2, "0");
-  return d.getFullYear() + "-" + m + "-" + day;
+  return vnDate.format(new Date());
 }
 function addDays(dateStr, days) {
   var d = dateStr ? new Date(dateStr + "T00:00:00") : new Date();
@@ -956,7 +1065,7 @@ function docSoTien(amount) {
 // === STORAGE ===
 var DB_GROUPS = ["products", "customers", "invoices", "imports", "collections", "expenses"];
 function validDB(db) {
-  if (!db || !db.company || typeof db.company !== "object" || Array.isArray(db.company)) return false;
+  if (!db || !db.company || typeof db.company !== "object" || Array.isArray(db.company) || typeof db.company.name !== "string") return false;
   return DB_GROUPS.every(function(group) {
     var ids = new Set();
     return Array.isArray(db[group]) && db[group].every(function(row) {
@@ -986,6 +1095,7 @@ function saveDB() {
     toast("Ứng dụng chưa sẵn sàng. Chưa lưu thay đổi.", "err");
     return false;
   }
+  lastMetrics = null;
   if (!gpSync.save()) return false;
   var el = document.getElementById("save-status");
   if (el) el.textContent = "Đã lưu trên máy " + new Date().toLocaleTimeString("vi-VN");
@@ -1016,13 +1126,13 @@ function toggleSidebar(open) {
 function computeMetrics() {
   var db = state.db;
   var today = todayStr();
-  var prodMap = {};
+  var prodMap = Object.create(null);
   db.products.forEach(function(p) { prodMap[p.id] = p; });
-  var custMap = {};
+  var custMap = Object.create(null);
   db.customers.forEach(function(c) { custMap[c.id] = c; });
 
   // 1. Import stats & cost price (WAC + Latest)
-  var impBySp = {}; // spId -> { qty, val, paidQty, paidVal, latestCost, latestDate }
+  var impBySp = Object.create(null); // spId -> { qty, val, paidQty, paidVal, latestCost, latestDate }
   var totalImport = 0;
   var importAnomalies = [];
   db.imports.forEach(function(im) {
@@ -1063,7 +1173,7 @@ function computeMetrics() {
   }
 
   // 2. Collections grouped by invoice
-  var collByInv = {};
+  var collByInv = Object.create(null);
   var totalCollectedExtra = 0;
   db.collections.forEach(function(c) {
     var amt = Number(c.amount) || 0;
@@ -1079,10 +1189,10 @@ function computeMetrics() {
   var totalQtySold = 0;
   var grossProfit = 0;
   var missingCostRev = 0;
-  var missingCostSps = {};
-  var soldBySp = {}; // spId -> { qtyPaid, qtyGift, qtyTotal, rev, cogs, profit, lastPrice }
-  var monthlyMap = {}; // YYYY-MM -> { rev, direct, coll, cogs, profit, imp, exp }
-  var custStats = {}; // custId -> { ... }
+  var missingCostSps = Object.create(null);
+  var soldBySp = Object.create(null); // spId -> { qtyPaid, qtyGift, qtyTotal, rev, cogs, profit, lastPrice }
+  var monthlyMap = Object.create(null); // YYYY-MM -> { rev, direct, coll, cogs, profit, imp, exp }
+  var custStats = Object.create(null); // custId -> { ... }
 
   db.customers.forEach(function(c) {
     custStats[c.id] = {
@@ -1308,7 +1418,7 @@ var NAV_ITEMS = [
   { group: "Nghiệp vụ hằng ngày" },
   { id: "sales", label: "Sổ Bán Hàng", title: "Sổ Quản Lý Bán Hàng", sub: "Tạo, sửa, in hóa đơn và theo dõi trạng thái thanh toán" },
   { id: "collections", label: "Phiếu Thu Nợ", title: "Phiếu Thu Công Nợ", sub: "Ghi nhận khách thanh toán sau — tự trừ nợ theo hóa đơn" },
-  { id: "debt", label: "Công Nợ & Tuổi Nợ", title: "Quản Lý Công Nợ & Tuổi Nợ", sub: "Tổng hợp cả 43+ khách hàng, phân tích tuổi nợ & nhắc nợ Zalo" },
+  { id: "debt", label: "Công Nợ & Tuổi Nợ", title: "Quản Lý Công Nợ & Tuổi Nợ", sub: "Tổng hợp theo khách hàng, phân tích tuổi nợ & nhắc nợ Zalo" },
   { id: "imports", label: "Nhập Hàng", title: "Sổ Nhập Hàng", sub: "Theo dõi các đợt nhập kho & tự tính giá vốn bình quân" },
   { group: "Kho & Danh mục" },
   { id: "inventory", label: "Tồn Kho & Giá Vốn", title: "Xuất - Nhập - Tồn Kho", sub: "Cập nhật tồn đầu kỳ, tồn tối thiểu & cảnh báo âm/hết hàng" },
@@ -1355,7 +1465,7 @@ function renderSidebar(M) {
   nav.innerHTML = html;
   renderMobileGameNav();
   document.getElementById("brand-short").textContent = state.db.company.shortName || "XT";
-  document.getElementById("brand-sub").textContent = state.db.company.name.replace(/^CÔNG TY TNHH\s*/i, "") || "Xuân Trường Land";
+  document.getElementById("brand-sub").textContent = String(state.db.company.name || "").replace(/^CÔNG TY TNHH\s*/i, "") || "Xuân Trường Land";
 }
 
 
@@ -1407,23 +1517,23 @@ function hideTip() {
 }
 
 // === MAIN RENDER ===
-var lastMetrics = null;
+var lastMetrics = null, metricsDb, metricsMethod, searchTimer;
+var views = {
+  dashboard:viewDashboard, sales:viewSales, collections:viewCollections, debt:viewDebt,
+  imports:viewImports, inventory:viewInventory, catalog:viewCatalog, reports:viewReports,
+  print:viewPrint, settings:viewSettings
+};
 function render() {
-  var M = computeMetrics();
-  lastMetrics = M;
-  renderSidebar(M);
-  renderTopbar(M);
-  var root = document.getElementById("view-root");
-  if (state.tab === "dashboard") root.innerHTML = viewDashboard(M);
-  else if (state.tab === "sales") root.innerHTML = viewSales(M);
-  else if (state.tab === "collections") root.innerHTML = viewCollections(M);
-  else if (state.tab === "debt") root.innerHTML = viewDebt(M);
-  else if (state.tab === "imports") root.innerHTML = viewImports(M);
-  else if (state.tab === "inventory") root.innerHTML = viewInventory(M);
-  else if (state.tab === "catalog") root.innerHTML = viewCatalog(M);
-  else if (state.tab === "reports") root.innerHTML = viewReports(M);
-  else if (state.tab === "print") root.innerHTML = viewPrint(M);
-  else if (state.tab === "settings") root.innerHTML = viewSettings(M);
+  clearTimeout(searchTimer);
+  // A save invalidates the totals. A cloud pull replaces the entire database.
+  if (!lastMetrics || metricsDb !== state.db || metricsMethod !== state.costMethod || lastMetrics.today !== todayStr()) {
+    lastMetrics = computeMetrics();
+    metricsDb = state.db;
+    metricsMethod = state.costMethod;
+  }
+  renderSidebar(lastMetrics);
+  renderTopbar(lastMetrics);
+  document.getElementById("view-root").innerHTML = views[state.tab](lastMetrics);
 }
 
 // === VIEW 1: DASHBOARD ===
@@ -1456,7 +1566,7 @@ function viewDashboard(M) {
           '<span><span style="display:inline-block;width:10px;height:10px;background:var(--emerald);border-radius:2px;margin-right:4px"></span>Thực thu</span>' +
         '</div>' +
       '</div>' +
-      buildMonthlyBarSVG(M.monthlyMap, Object.keys(M.monthlyMap).some(function(k){return k.indexOf(String(new Date().getFullYear())+"-")===0;}) ? String(new Date().getFullYear()) : "2026") +
+      buildMonthlyBarSVG(M.monthlyMap, defaultReportYear(M)) +
     '</div>' +
     '<div class="card">' +
       '<div class="card-title mb-3">Cơ Cấu Thu Hồi Công Nợ</div>' +
@@ -1476,7 +1586,7 @@ function viewDashboard(M) {
       '<div class="card-title mb-3">Top Khách Mua Nhiều Nhất</div>' +
       topBuy.map(function(c) {
         var pct = Math.round(c.totalBuy / maxBuy * 100);
-        return '<div style="margin-bottom:10px;cursor:pointer" onclick="goTab(\'debt\',{sub:\'ledger\',ledgerCust:\'' + esc(c.id) + '\'})">' +
+        return '<div style="margin-bottom:10px;cursor:pointer" onclick="goTab(\'debt\',{sub:\'ledger\',ledgerCust:' + idArgument(c.id) + '})">' +
           '<div class="flex" style="font-size:12.5px;margin-bottom:3px"><span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%">' + esc(c.name) + '</span><span class="ml-auto num fw-700 text-blue">' + fmtMoney(c.totalBuy) + '</span></div>' +
           '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;background:var(--blue)"></div></div></div>';
       }).join("") +
@@ -1485,7 +1595,7 @@ function viewDashboard(M) {
       '<div class="card-title mb-3">Top Khách Còn Nợ Cao Nhất</div>' +
       (topDebt.length ? topDebt.map(function(c) {
         var pct = Math.round(c.remaining / maxDebt * 100);
-        return '<div style="margin-bottom:10px;cursor:pointer" onclick="goTab(\'debt\',{sub:\'ledger\',ledgerCust:\'' + esc(c.id) + '\'})">' +
+        return '<div style="margin-bottom:10px;cursor:pointer" onclick="goTab(\'debt\',{sub:\'ledger\',ledgerCust:' + idArgument(c.id) + '})">' +
           '<div class="flex" style="font-size:12.5px;margin-bottom:3px"><span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%">' + esc(c.name) + '</span><span class="ml-auto num fw-700 text-red">' + fmtMoney(c.remaining) + '</span></div>' +
           '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;background:' + (c.overdue > 0 ? "var(--red)" : "var(--amber)") + '"></div></div></div>';
       }).join("") : '<div class="text-muted">Không có khách nợ.</div>') +
@@ -1657,7 +1767,7 @@ function viewSales(M) {
 function toggleSalesFilters(){state.salesAdvanced=!state.salesAdvanced;render();}
 function resetSalesFilters(){Object.assign(state.filters,{salesQ:"",salesStatus:"all",salesMonth:"all",salesCust:"all",salesSort:"dateDesc"});state.salesAdvanced=false;render();}
 function openSalesActions(id){
-  var M=computeMetrics(),r=M.invRows.find(function(x){return x.id===id;});if(!r)return;
+  var M=lastMetrics || computeMetrics(),r=M.invRows.find(function(x){return x.id===id;});if(!r)return;
   var key=esc(id);
   var body='<div class="card"><div class="card-title">'+esc(r.customerName)+'</div><div class="text-muted mt-2">'+fmtDate(r.date)+' · '+esc(r.status)+'</div><div class="game-detail-grid mt-3">'+
     '<div><span>Tổng tiền</span><b>'+fmtMoney(r.total)+'</b></div><div><span>Đã thu</span><b class="text-emerald">'+fmtMoney(r.totalPaid)+'</b></div><div><span>Còn nợ</span><b class="text-red">'+fmtMoney(r.remaining)+'</b></div><div><span>Số lượng / dòng</span><b>'+fmtNum(r.qty)+' / '+r.itemCount+'</b></div><div><span>Hạn thanh toán</span><b>'+fmtDate(r.dueDate)+'</b></div></div>'+
@@ -1723,15 +1833,15 @@ function viewCollections(M) {
     html += '<tr>' +
       '<td class="mono fw-600">' + esc(c.id) + '</td>' +
       '<td class="num">' + (c.date ? fmtDate(c.date) : '<span class="badge b-amber">Chưa ghi ngày</span>') + '</td>' +
-      '<td class="mono"><a href="javascript:void(0)" onclick="openInvoiceModal(\'' + esc(c.invoiceId) + '\')">' + esc(c.invoiceId) + '</a></td>' +
+      '<td class="mono"><a href="javascript:void(0)" onclick="openInvoiceModal(' + idArgument(c.invoiceId) + ')">' + esc(c.invoiceId) + '</a></td>' +
       '<td class="fw-600">' + esc(cname) + '</td>' +
       '<td class="text-right num fw-700 text-emerald">' + fmtMoney(c.amount) + '</td>' +
       '<td><span class="badge b-blue">' + esc(c.method || "Chuyển khoản") + '</span></td>' +
       '<td class="text-right num ' + (rem > 0 ? "text-red fw-600" : "text-muted") + '">' + (rem !== undefined ? fmtMoney(rem) : "—") + '</td>' +
       '<td class="text-muted" style="font-size:12px">' + esc(c.note || "") + '</td>' +
       '<td class="text-right"><div class="flex gap-2" style="justify-content:flex-end">' +
-        '<button class="icon-btn" title="Sửa" onclick="openCollectionModal(\'\',\'' + esc(c.id) + '\')">' + ICONS.edit + '</button>' +
-        '<button class="icon-btn danger" title="Xóa" onclick="deleteCollection(\'' + esc(c.id) + '\')">' + ICONS.trash + '</button>' +
+        '<button class="icon-btn" title="Sửa" onclick="openCollectionModal(\'\',' + idArgument(c.id) + ')">' + ICONS.edit + '</button>' +
+        '<button class="icon-btn danger" title="Xóa" onclick="deleteCollection(' + idArgument(c.id) + ')">' + ICONS.trash + '</button>' +
       '</div></td></tr>';
   });
   html += '</tbody></table></div>';
@@ -1812,8 +1922,8 @@ function renderDebtSummary(M) {
       '<td class="text-right num fw-700 ' + (c.overdue > 0 ? "text-red" : "text-muted") + '">' + fmtMoney(c.overdue) + '</td>' +
       '<td class="text-right num text-muted">' + (c.limit > 0 ? fmtMoney(c.limit) : "Chưa đặt") + '</td>' +
       '<td class="text-right"><div class="flex gap-2" style="justify-content:flex-end">' +
-        '<button class="btn btn-xs" onclick="goTab(\'debt\',{sub:\'ledger\',ledgerCust:\'' + esc(c.id) + '\'})">Sao kê</button>' +
-        (c.remaining > 0 ? '<button class="btn btn-xs btn-blue" onclick="copyZaloReminder(\'' + esc(c.id) + '\')">Zalo</button>' : '') +
+        '<button class="btn btn-xs" onclick="goTab(\'debt\',{sub:\'ledger\',ledgerCust:' + idArgument(c.id) + '})">Sao kê</button>' +
+        (c.remaining > 0 ? '<button class="btn btn-xs btn-blue" onclick="copyZaloReminder(' + idArgument(c.id) + ')">Zalo</button>' : '') +
       '</div></td></tr>';
   });
   html += '</tbody></table></div>';
@@ -1838,7 +1948,7 @@ function renderDebtAging(M) {
     kpiCard("Quá hạn 1–15 ngày", fmtMoney(tot.o1), "Mới trễ hạn", "var(--amber)") +
     kpiCard("Sắp đến hạn (≤ 7 ngày)", fmtMoney(tot.d7), "Chủ động nhắc trước", "var(--blue)") +
     kpiCard("Còn hạn > 7 ngày", fmtMoney(tot.d14 + tot.d21 + tot.dgt), "Tuần 2: " + fmtShortMoney(tot.d14) + " • Tuần 3: " + fmtShortMoney(tot.d21) + " • >21d: " + fmtShortMoney(tot.dgt), "var(--emerald)") +
-    kpiCard("Chưa đặt hạn TT", fmtMoney(tot.nd), "VD: HD2026-65 (Trường Giang)", "var(--purple)") +
+    kpiCard("Chưa đặt hạn TT", fmtMoney(tot.nd), "Hóa đơn chưa có ngày đến hạn", "var(--purple)") +
   '</div>';
 
   html += '<div class="table-wrap"><table><thead><tr>' +
@@ -1847,7 +1957,7 @@ function renderDebtAging(M) {
     '<th class="text-right">≤7 ngày</th><th class="text-right">8-14d</th><th class="text-right">&gt;14d</th><th class="text-right">Chưa đặt hạn</th><th class="text-right">Nhắc</th></tr></thead><tbody>';
   list.forEach(function(c) {
     html += '<tr>' +
-      '<td><a href="javascript:void(0)" class="fw-600" onclick="goTab(\'debt\',{sub:\'ledger\',ledgerCust:\'' + esc(c.id) + '\'})">' + esc(c.name) + '</a></td>' +
+      '<td><a href="javascript:void(0)" class="fw-600" onclick="goTab(\'debt\',{sub:\'ledger\',ledgerCust:' + idArgument(c.id) + '})">' + esc(c.name) + '</a></td>' +
       '<td class="text-right num fw-700">' + fmtMoney(c.remaining) + '</td>' +
       '<td class="text-right num ' + (c.aging.overdueGt30 ? "text-red fw-700" : "text-muted") + '">' + (c.aging.overdueGt30 ? fmtShortMoney(c.aging.overdueGt30) : "—") + '</td>' +
       '<td class="text-right num ' + (c.aging.overdue16_30 ? "text-red fw-600" : "text-muted") + '">' + (c.aging.overdue16_30 ? fmtShortMoney(c.aging.overdue16_30) : "—") + '</td>' +
@@ -1856,14 +1966,15 @@ function renderDebtAging(M) {
       '<td class="text-right num text-muted">' + (c.aging.due8_14 ? fmtShortMoney(c.aging.due8_14) : "—") + '</td>' +
       '<td class="text-right num text-muted">' + ((c.aging.due15_21 + c.aging.dueGt21) ? fmtShortMoney(c.aging.due15_21 + c.aging.dueGt21) : "—") + '</td>' +
       '<td class="text-right num ' + (c.aging.noDue ? "text-purple" : "text-muted") + '">' + (c.aging.noDue ? fmtShortMoney(c.aging.noDue) : "—") + '</td>' +
-      '<td class="text-right"><button class="btn btn-xs btn-blue" onclick="copyZaloReminder(\'' + esc(c.id) + '\')">Copy Zalo</button></td></tr>';
+      '<td class="text-right"><button class="btn btn-xs btn-blue" onclick="copyZaloReminder(' + idArgument(c.id) + ')">Copy Zalo</button></td></tr>';
   });
   html += '</tbody></table></div>';
   return html;
 }
 
 function renderDebtLedger(M) {
-  var custId = state.filters.ledgerCust || (state.db.customers[0] ? state.db.customers[0].id : "");
+  if (!state.db.customers.length) return '<div class="card">Chưa có khách hàng để lập sao kê.</div>';
+  var custId = M.custMap[state.filters.ledgerCust] ? state.filters.ledgerCust : state.db.customers[0].id;
   var cust = M.custMap[custId];
   var cs = M.custStats[custId] || { totalBuy: 0, totalPaid: 0, remaining: 0, overdue: 0, limit: 0, invCount: 0 };
   var invs = M.invRows.filter(function(r) { return r.customerId === custId; }).sort(function(a, b) { return (a.date || "").localeCompare(b.date || ""); });
@@ -1877,8 +1988,8 @@ function renderDebtLedger(M) {
         return optSel(c.id, c.id + " — " + c.name + (r > 0 ? " (Nợ: " + fmtShortMoney(r) + ")" : ""), custId);
       }).join("") +
     '</select>' +
-    '<button class="btn btn-sm btn-blue" onclick="copyZaloReminder(\'' + esc(custId) + '\')">' + ICONS.copy + 'Copy nhắc nợ Zalo</button>' +
-    '<button class="btn btn-sm" onclick="goTab(\'print\',{printCustId:\'' + esc(custId) + '\'})">' + ICONS.print.replace('viewBox', 'width="14" height="14" viewBox') + 'In sao kê</button>' +
+    '<button class="btn btn-sm btn-blue" onclick="copyZaloReminder(' + idArgument(custId) + ')">' + ICONS.copy + 'Copy nhắc nợ Zalo</button>' +
+    '<button class="btn btn-sm" onclick="goTab(\'print\',{printCustId:' + idArgument(custId) + '})">' + ICONS.print.replace('viewBox', 'width="14" height="14" viewBox') + 'In sao kê</button>' +
   '</div>';
 
   if (cust) {
@@ -1900,7 +2011,7 @@ function renderDebtLedger(M) {
     '<div class="table-wrap"><div style="padding:10px 12px;font-weight:700;border-bottom:1px solid var(--border)">Danh sách hóa đơn</div><table><thead><tr><th>Mã HĐ</th><th>Ngày</th><th class="text-right">Tổng tiền</th><th class="text-right">Đã thu</th><th class="text-right">Còn nợ</th><th>Trạng thái</th><th></th></tr></thead><tbody>' +
     (invs.length ? invs.map(function(r) {
       var bc = r.status === "Đã thanh toán" ? "b-green" : r.status === "Quá hạn" ? "b-red" : "b-amber";
-      return '<tr><td class="mono fw-600">' + esc(r.id) + '</td><td class="num">' + fmtDate(r.date) + '</td><td class="text-right num">' + fmtMoney(r.total) + '</td><td class="text-right num text-emerald">' + fmtMoney(r.totalPaid) + '</td><td class="text-right num fw-700 ' + (r.remaining > 0 ? "text-red" : "") + '">' + fmtMoney(r.remaining) + '</td><td><span class="badge ' + bc + '">' + esc(r.status) + '</span></td><td class="text-right">' + (r.remaining > 0 ? '<button class="btn btn-xs btn-blue" onclick="openCollectionModal(\'' + esc(r.id) + '\')">Thu</button>' : '') + '</td></tr>';
+      return '<tr><td class="mono fw-600">' + esc(r.id) + '</td><td class="num">' + fmtDate(r.date) + '</td><td class="text-right num">' + fmtMoney(r.total) + '</td><td class="text-right num text-emerald">' + fmtMoney(r.totalPaid) + '</td><td class="text-right num fw-700 ' + (r.remaining > 0 ? "text-red" : "") + '">' + fmtMoney(r.remaining) + '</td><td><span class="badge ' + bc + '">' + esc(r.status) + '</span></td><td class="text-right">' + (r.remaining > 0 ? '<button class="btn btn-xs btn-blue" onclick="openCollectionModal(' + idArgument(r.id) + ')">Thu</button>' : '') + '</td></tr>';
     }).join("") : '<tr><td colspan="7" class="text-center text-muted" style="padding:18px">Chưa có hóa đơn</td></tr>') +
     '</tbody></table></div>' +
     '<div class="table-wrap"><div style="padding:10px 12px;font-weight:700;border-bottom:1px solid var(--border)">Lịch sử phiếu thu</div><table><thead><tr><th>Mã PT</th><th>Ngày thu</th><th>HĐ</th><th class="text-right">Số tiền</th><th>Ghi chú</th></tr></thead><tbody>' +
@@ -1993,7 +2104,7 @@ function viewImports(M) {
       var g = groups[d];
       var isOpen = state.expandedBatches[d] !== undefined ? state.expandedBatches[d] : idx < 2;
       html += '<div class="batch-card">' +
-        '<div class="batch-head" onclick="toggleBatch(\'' + esc(d) + '\',' + (isOpen ? "false" : "true") + ')">' +
+        '<div class="batch-head" onclick="toggleBatch(' + idArgument(d) + ',' + (isOpen ? "false" : "true") + ')">' +
           '<span class="fw-700">' + (isOpen ? "▾" : "▸") + ' Đợt ngày ' + fmtDate(d) + '</span>' +
           '<span class="badge b-gray">' + g.items.length + ' dòng • ' + fmtNum(g.qty) + ' SP</span>' +
           '<span class="ml-auto num fw-700 text-purple">' + fmtMoney(g.total) + '</span>' +
@@ -2025,8 +2136,8 @@ function importRowHtml(M, withDate) {
       '<td class="text-right num fw-600">' + fmtMoney(total) + '</td>' +
       '<td class="text-muted" style="font-size:12px">' + esc(im.note || "") + '</td>' +
       '<td class="text-right"><div class="flex gap-2" style="justify-content:flex-end">' +
-        '<button class="icon-btn" onclick="openImportRowModal(\'' + esc(im.id) + '\')">' + ICONS.edit + '</button>' +
-        '<button class="icon-btn danger" onclick="deleteImport(\'' + esc(im.id) + '\')">' + ICONS.trash + '</button>' +
+        '<button class="icon-btn" onclick="openImportRowModal(' + idArgument(im.id) + ')">' + ICONS.edit + '</button>' +
+        '<button class="icon-btn danger" onclick="deleteImport(' + idArgument(im.id) + ')">' + ICONS.trash + '</button>' +
       '</div></td></tr>';
   };
 }
@@ -2078,11 +2189,11 @@ function viewInventory(M) {
       '<td class="mono fw-600">' + esc(x.id) + '</td>' +
       '<td>' + esc(x.name) + '</td>' +
       '<td>' + esc(x.unit) + '</td>' +
-      '<td class="text-right"><input type="number" class="input" style="width:70px;padding:4px 6px;min-height:28px;text-align:right" value="' + x.opening + '" onchange="updateStockField(\'' + esc(x.id) + '\',\'opening\',this.value)"></td>' +
+      '<td class="text-right"><input type="number" class="input" style="width:70px;padding:4px 6px;min-height:28px;text-align:right" value="' + x.opening + '" onchange="updateStockField(' + idArgument(x.id) + ',\'opening\',this.value)"></td>' +
       '<td class="text-right num text-emerald">' + fmtNum(x.impQ) + '</td>' +
       '<td class="text-right num text-blue">' + fmtNum(x.outQ) + '</td>' +
       '<td class="text-right num fw-700 ' + (x.endQ < 0 ? "text-red" : x.endQ === 0 ? "text-muted" : "") + '">' + fmtNum(x.endQ) + '</td>' +
-      '<td class="text-right"><input type="number" class="input" style="width:70px;padding:4px 6px;min-height:28px;text-align:right" value="' + x.minStock + '" onchange="updateStockField(\'' + esc(x.id) + '\',\'minStock\',this.value)"></td>' +
+      '<td class="text-right"><input type="number" class="input" style="width:70px;padding:4px 6px;min-height:28px;text-align:right" value="' + x.minStock + '" onchange="updateStockField(' + idArgument(x.id) + ',\'minStock\',this.value)"></td>' +
       '<td class="text-right num">' + (x.unitCost > 0 ? fmtMoney(x.unitCost) : '<span class="text-muted">—</span>') + '</td>' +
       '<td class="text-right num fw-600 ' + (x.stockVal < 0 ? "text-red" : "") + '">' + fmtMoney(x.stockVal) + '</td>' +
       '<td><span class="badge ' + bc + '">' + esc(x.status) + '</span></td></tr>';
@@ -2147,8 +2258,8 @@ function renderProducts(M) {
       '<td class="text-right num text-blue">' + (lastP > 0 ? fmtMoney(lastP) : '<span class="text-muted">—</span>') + '</td>' +
       '<td class="text-muted" style="font-size:12px">' + esc(p.note || "") + '</td>' +
       '<td class="text-right"><div class="flex gap-2" style="justify-content:flex-end">' +
-        '<button class="icon-btn" onclick="openProductModal(\'' + esc(p.id) + '\')">' + ICONS.edit + '</button>' +
-        '<button class="icon-btn danger" onclick="deleteProduct(\'' + esc(p.id) + '\')">' + ICONS.trash + '</button>' +
+        '<button class="icon-btn" onclick="openProductModal(' + idArgument(p.id) + ')">' + ICONS.edit + '</button>' +
+        '<button class="icon-btn danger" onclick="deleteProduct(' + idArgument(p.id) + ')">' + ICONS.trash + '</button>' +
       '</div></td></tr>';
   });
   html += '</tbody></table></div>';
@@ -2184,8 +2295,8 @@ function renderCustomers(M) {
       '<td class="text-right num">' + (c.limit > 0 ? fmtMoney(c.limit) : '<span class="text-muted">—</span>') + '</td>' +
       '<td class="text-right num fw-700 ' + (rem > 0 ? "text-amber" : "text-muted") + '">' + fmtMoney(rem) + '</td>' +
       '<td class="text-right"><div class="flex gap-2" style="justify-content:flex-end">' +
-        '<button class="icon-btn" onclick="openCustomerModal(\'' + esc(c.id) + '\')">' + ICONS.edit + '</button>' +
-        '<button class="icon-btn danger" onclick="deleteCustomer(\'' + esc(c.id) + '\')">' + ICONS.trash + '</button>' +
+        '<button class="icon-btn" onclick="openCustomerModal(' + idArgument(c.id) + ')">' + ICONS.edit + '</button>' +
+        '<button class="icon-btn danger" onclick="deleteCustomer(' + idArgument(c.id) + ')">' + ICONS.trash + '</button>' +
       '</div></td></tr>';
   });
   html += '</tbody></table></div>';
@@ -2252,9 +2363,15 @@ function renderProfitByProduct(M) {
   return html;
 }
 
+function defaultReportYear(M) {
+  var year = M.today.slice(0,4);
+  var months = Object.keys(M.monthlyMap);
+  return months.some(function(ym){ return ym.startsWith(year + "-"); }) ? year : months.sort().pop()?.slice(0,4) || year;
+}
 function renderMonthlyReport(M) {
-  var yr = state.filters.reportYear || "2026";
-  var years = Array.from(new Set(Object.keys(M.monthlyMap).map(function(ym) { return ym.slice(0, 4); }).concat(["2026"]))).sort().reverse();
+  var currentYear = todayStr().slice(0, 4);
+  var years = Array.from(new Set(Object.keys(M.monthlyMap).map(function(ym) { return ym.slice(0, 4); }).concat([currentYear]))).sort().reverse();
+  var yr = years.includes(state.filters.reportYear) ? state.filters.reportYear : defaultReportYear(M);
   var html = '<div class="toolbar"><label class="fw-600">Năm:</label><select class="select" onchange="setFilter(\'reportYear\',this.value)">' +
     years.map(function(y) { return optSel(y, "Năm " + y, yr); }).join("") + '</select></div>';
   html += '<div class="card mb-4">' + buildMonthlyBarSVG(M.monthlyMap, yr) + '</div>';
@@ -2296,7 +2413,7 @@ function renderExpenses(M) {
     '<button class="btn btn-sm ml-auto" onclick="exportExcel(\'expenses\')">' + ICONS.download + 'Excel</button></div>';
   html += '<div class="table-wrap"><table><thead><tr><th>Mã</th><th>Ngày</th><th>Nội dung</th><th>Phân loại</th><th class="text-right">Số tiền</th><th>Ghi chú</th><th class="text-right">Thao tác</th></tr></thead><tbody>' +
     (rows.length ? rows.map(function(ex) {
-      return '<tr><td class="mono">' + esc(ex.id) + '</td><td class="num">' + fmtDate(ex.date) + '</td><td class="fw-600">' + esc(ex.content) + '</td><td><span class="badge b-gray">' + esc(ex.category || "Khác") + '</span></td><td class="text-right num fw-700 text-amber">' + fmtMoney(ex.amount) + '</td><td class="text-muted">' + esc(ex.note || "") + '</td><td class="text-right"><div class="flex gap-2" style="justify-content:flex-end"><button class="icon-btn" onclick="openExpenseModal(\'' + esc(ex.id) + '\')">' + ICONS.edit + '</button><button class="icon-btn danger" onclick="deleteExpense(\'' + esc(ex.id) + '\')">' + ICONS.trash + '</button></div></td></tr>';
+      return '<tr><td class="mono">' + esc(ex.id) + '</td><td class="num">' + fmtDate(ex.date) + '</td><td class="fw-600">' + esc(ex.content) + '</td><td><span class="badge b-gray">' + esc(ex.category || "Khác") + '</span></td><td class="text-right num fw-700 text-amber">' + fmtMoney(ex.amount) + '</td><td class="text-muted">' + esc(ex.note || "") + '</td><td class="text-right"><div class="flex gap-2" style="justify-content:flex-end"><button class="icon-btn" onclick="openExpenseModal(' + idArgument(ex.id) + ')">' + ICONS.edit + '</button><button class="icon-btn danger" onclick="deleteExpense(' + idArgument(ex.id) + ')">' + ICONS.trash + '</button></div></td></tr>';
     }).join("") : '<tr><td colspan="7" class="text-center text-muted" style="padding:24px">Chưa có chi phí nào.</td></tr>') +
     '</tbody></table></div>';
   return html;
@@ -2315,7 +2432,7 @@ function printInvoiceModel(M) {
     key:r.id, number:r.id, date:r.date || todayStr(), dueDate:r.dueDate || "",
     company:co.name, tagline:co.tagline, companyAddress:co.address, companyPhone:co.phone,
     customer:c.name || r.customerName, address:c.address || "", phone:c.phone || "",
-    deliverer:"", keeper:"Lê Thành Đạt", creator:co.defaultCreator || "", signer:"", title:"PHIẾU XUẤT KHO BÁN HÀNG", place:"Cần Thơ",
+    deliverer:co.defaultDeliverer || "", keeper:"Lê Thành Đạt", creator:co.defaultCreator || "", signer:"", title:"PHIẾU XUẤT KHO BÁN HÀNG", place:"Cần Thơ",
     debt:Math.max(0,(cs.remaining||0)-(r.remaining||0)), paid:r.totalPaid||0,
     items:deepClone(r.raw.items || [])
   }, printInvoiceEdits[r.id] || {});
@@ -2337,12 +2454,18 @@ function printEditRow(it) {
     return '<td><input class="input" data-pe="'+k+'" type="'+(n?"number":"text")+'" '+(n?'min="0" step="any"':'')+' value="'+esc(it[k]==null?"":it[k])+'"></td>';
   }).join("")+'<td><button class="btn btn-danger btn-sm" onclick="this.closest(\'tr\').remove()">Xóa</button></td></tr>';
 }
+function appendPrintLine() {
+  var tbody = document.getElementById("pe-items");
+  tbody.insertAdjacentHTML("beforeend",printEditRow({qty:1,price:0}));
+  labelLineItems(tbody);
+}
 function openPrintInvoiceEditor() {
   var d=printInvoiceModel(computeMetrics()); if(!d)return;
   var body='<div class="alert-item">Chỉ chỉnh bản in của phiếu này trong phiên hiện tại, không thay đổi dữ liệu sổ bán hàng. Tổng tiền và QR được tính lại tự động.</div><div class="form-grid-3">'+printEditFields.map(function(a){return printEditField(a[0],a[1],d[a[0]],a[2]);}).join("")+'</div>'+
   '<div class="card-title mt-4 mb-2">Danh sách hàng hóa</div><div class="table-wrap"><table class="line-table"><thead><tr><th>Tên hàng</th><th>ĐVT</th><th>SL</th><th>Đơn giá</th><th>Ghi chú</th><th></th></tr></thead><tbody id="pe-items">'+d.items.map(printEditRow).join("")+'</tbody></table></div>'+
-  '<button class="btn mt-2" onclick="document.getElementById(\'pe-items\').insertAdjacentHTML(\'beforeend\',printEditRow({qty:1,price:0}))">+ Thêm hàng</button>';
+  '<button class="btn mt-2" onclick="appendPrintLine()">+ Thêm hàng</button>';
   openModal("Chỉnh sửa phiếu xuất kho",body,'<button class="btn" onclick="resetPrintInvoiceEdit()">Khôi phục gốc</button><button class="btn" onclick="closeModal()">Hủy</button><button class="btn btn-primary" onclick="savePrintInvoiceEdit()">Áp dụng bản in</button>',"modal-lg");
+  labelLineItems(document.getElementById("pe-items"));
 }
 function resetPrintInvoiceEdit(){var d=printInvoiceModel(computeMetrics());if(d)delete printInvoiceEdits[d.key];closeModal();render();}
 function savePrintInvoiceEdit(){
@@ -2425,6 +2548,7 @@ function viewPrint(M) {
       '</div></div>';
   } else {
     var custS = M.custMap[f.printCustId] || state.db.customers[0];
+    if (!custS) return ctrl + '<div class="card">Chưa có khách hàng để in sao kê.</div>';
     var csS = M.custStats[custS.id] || { totalBuy: 0, totalPaid: 0, remaining: 0, overdue: 0 };
     var invsS = M.invRows.filter(function(r) { return r.customerId === custS.id; }).sort(function(a, b) { return (a.date || "").localeCompare(b.date || ""); });
     var qrUrlS = "https://img.vietqr.io/image/" + encodeURIComponent(co.bankBin || "970403") + "-" + encodeURIComponent(co.bankAccount) + "-compact2.png?amount=" + Math.max(0, Math.round(csS.remaining)) + "&addInfo=" + encodeURIComponent(custS.id + " thanh toan cong no") + "&accountName=" + encodeURIComponent(co.accountOwner || "");
@@ -2526,15 +2650,26 @@ function saveCompany() {
 }
 
 // === FILTER HELPERS ===
+// Leave the actual input mounted so Vietnamese composition, caret and keyboard survive.
+function refreshSearch(input) {
+  if (!input.isConnected || !lastMetrics) return;
+  var anchor = input.closest(".toolbar, .sales-command");
+  var template = document.createElement("template");
+  template.innerHTML = views[state.tab](lastMetrics);
+  var fresh = template.content.querySelector(".toolbar, .sales-command");
+  if (!anchor || !fresh) return render();
+  var fragment = document.createDocumentFragment();
+  while (fresh.nextSibling) fragment.appendChild(fresh.nextSibling);
+  while (anchor.nextSibling) anchor.nextSibling.remove();
+  anchor.after(fragment);
+}
 function setFilter(key, val) {
-  var active = document.activeElement;
-  var caret = active && active.getAttribute && active.getAttribute("data-fkey") === key ? active.selectionStart : null;
   state.filters[key] = val;
-  render();
-  if (caret !== null) {
-    var el = document.querySelector('[data-fkey="' + key + '"]');
-    if (el) { el.focus(); try { el.setSelectionRange(caret, caret); } catch (e) {} }
-  }
+  var input = document.activeElement;
+  if (input?.dataset.fkey === key) {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function() { refreshSearch(input); }, 120);
+  } else render();
 }
 function setSubTab(group, val) { state.subTab[group] = val; render(); }
 function optSel(val, label, cur) {
@@ -2542,11 +2677,22 @@ function optSel(val, label, cur) {
 }
 
 // === MODALS ===
+function labelLineItems(tbody) {
+  var headers = tbody.closest("table").tHead.rows[0].cells;
+  Array.from(tbody.rows).forEach(function(row, index) {
+    Array.from(row.cells).forEach(function(cell, col) {
+      var label = headers[col].textContent;
+      if (label) cell.dataset.label = label;
+      var control = cell.querySelector("input,select,button");
+      if (control) control.setAttribute("aria-label", (label || "Xóa") + " dòng " + (index + 1));
+    });
+  });
+}
 function openModal(title, bodyHtml, footHtml, sizeCls) {
   document.getElementById("modal-root").innerHTML =
     '<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">' +
-      '<div class="modal ' + (sizeCls || "") + '">' +
-        '<div class="modal-head"><h3>' + esc(title) + '</h3><button class="icon-btn" onclick="closeModal()">✕</button></div>' +
+      '<div role="dialog" aria-modal="true" aria-labelledby="modal-title" class="modal ' + (sizeCls || "") + '">' +
+        '<div class="modal-head"><h3 id="modal-title">' + esc(title) + '</h3><button class="icon-btn" aria-label="Đóng" onclick="closeModal()">✕</button></div>' +
         '<div class="modal-body">' + bodyHtml + '</div>' +
         '<div class="modal-foot">' + footHtml + '</div>' +
       '</div></div>';
@@ -2560,19 +2706,33 @@ function syncUniqueId(prefix){
   return prefix+"~"+Array.from(bytes,function(b){return b.toString(16).padStart(2,"0");}).join("").toUpperCase();
 }
 var draftInvItems = [];
+function newInvoiceLine(p) {
+  var last = lastMetrics?.soldBySp[p.id]?.lastPrice;
+  return {spId:p.id, spName:p.name, unit:p.unit || "Chai", qty:12,
+    price:isGiftProduct(p) ? 0 : last || Number(p.price) || 0, note:""};
+}
+function existingReceipts(id) {
+  return state.db.collections.reduce(function(total,c) {
+    return total + (c.invoiceId === id ? Number(c.amount) || 0 : 0);
+  },0);
+}
 function openInvoiceModal(invId) {
   var existing = invId ? state.db.invoices.find(function(x) { return x.id === invId; }) : null;
   var nextNum = state.db.invoices.reduce(function(mx, x) {
     var m = x.id.match(/(\d+)(?:~[0-9A-F]{12})?$/i);
     return Math.max(mx, m ? parseInt(m[1], 10) : 0);
   }, 0) + 1;
-  var idVal = existing ? existing.id : syncUniqueId("HD"+new Date().getFullYear()+"-"+nextNum);
+  var idVal = existing ? existing.id : syncUniqueId("HD"+todayStr().slice(0, 4)+"-"+nextNum);
   var dtVal = existing ? existing.date : todayStr();
   var custVal = existing ? existing.customerId : (state.db.customers[0] ? state.db.customers[0].id : "");
   var paidVal = existing ? existing.paidDirect : 0;
   var dueVal = existing ? existing.dueDate : "";
   var noteVal = existing ? existing.deliveryNote : "Đã Giao";
-  draftInvItems = existing ? deepClone(existing.items) : [{ spId: "SP001", spName: state.db.products[0].name, unit: state.db.products[0].unit, qty: 12, price: 0, note: "" }];
+  if (invId && !existing) return toast("Không tìm thấy hóa đơn này.", "warn");
+  if (!existing && !state.db.products.length) return toast("Hãy thêm sản phẩm trước khi tạo hóa đơn.", "warn");
+  if (!state.db.customers.length) return toast("Hãy thêm khách hàng trước khi tạo hóa đơn.", "warn");
+  var receipts = existing ? existingReceipts(existing.id) : 0;
+  draftInvItems = existing ? deepClone(existing.items) : [newInvoiceLine(state.db.products[0])];
 
   var body = '<div class="form-grid-3 mb-3">' +
     '<div class="field"><label>Mã hóa đơn</label><input class="input mono" id="inv-id" value="' + esc(idVal) + '"' + (existing ? " readonly" : "") + '></div>' +
@@ -2581,6 +2741,7 @@ function openInvoiceModal(invId) {
       '<div class="flex gap-2"><input type="date" class="input" style="flex:1" id="inv-due" value="' + esc(dueVal) + '">' +
       '<button type="button" class="btn btn-xs" onclick="setInvDueOffset(30)">+30d</button></div></div>' +
     '<div class="field col-span-2"><label>Khách hàng</label><select class="select" id="inv-cust">' +
+      (existing && !state.db.customers.some(function(c){return c.id===custVal;}) ? '<option value="">Chọn lại khách hàng</option>' : '') +
       state.db.customers.map(function(c) { return optSel(c.id, c.id + " — " + c.name, custVal); }).join("") +
     '</select></div>' +
     '<div class="field"><label>Trạng thái giao / Ghi chú</label><input class="input" id="inv-note" value="' + esc(noteVal) + '" placeholder="Đã Giao, Chuyển khoản..."></div>' +
@@ -2590,9 +2751,10 @@ function openInvoiceModal(invId) {
     '<table class="line-table"><thead><tr><th style="width:270px">Sản phẩm</th><th style="width:76px">ĐVT</th><th style="width:70px">SL</th><th style="width:110px">Đơn giá bán</th><th style="width:110px" class="text-right">Thành tiền</th><th style="width:105px">Ghi chú</th><th style="width:36px"></th></tr></thead>' +
     '<tbody id="inv-lines-body"></tbody></table></div>' +
   '<div class="flex flex-wrap gap-3 mt-3" style="justify-content:flex-end;align-items:center">' +
-    '<div class="field" style="width:190px"><label>Thanh toán ngay (trực tiếp)</label><input type="number" class="input text-right num" id="inv-paid" value="' + paidVal + '" oninput="updateInvDraftTotals()"></div>' +
-    '<button type="button" class="btn btn-xs" style="margin-top:18px" onclick="document.getElementById(\'inv-paid\').value=calcDraftInvTotal();updateInvDraftTotals()">TT đủ 100%</button>' +
-    '<div style="text-align:right;min-width:170px"><div class="text-muted" style="font-size:12px">Tổng tiền HĐ: <b id="inv-draft-total" class="text-blue num">0 đ</b></div><div style="font-size:13.5px">Còn nợ: <b id="inv-draft-rem" class="text-red num">0 đ</b></div></div>' +
+    '<div class="field" style="width:190px"><label>Thanh toán ngay (trực tiếp)</label><input type="number" class="input text-right num" id="inv-paid" data-receipts="' + receipts + '" value="' + paidVal + '" oninput="updateInvDraftTotals()"></div>' +
+    '<button type="button" class="btn btn-xs" style="margin-top:18px" onclick="document.getElementById(\'inv-paid\').value=Math.max(0,calcDraftInvTotal()-' + receipts + ');updateInvDraftTotals()">TT đủ 100%</button>' +
+      (receipts ? '<div class="text-muted">Đã thu qua phiếu: <b>'+fmtMoney(receipts)+'</b></div>' : '') +
+      '<div style="text-align:right;min-width:170px"><div class="text-muted" style="font-size:12px">Tổng tiền HĐ: <b id="inv-draft-total" class="text-blue num">0 đ</b></div><div style="font-size:13.5px">Còn nợ: <b id="inv-draft-rem" class="text-red num">0 đ</b></div></div>' +
   '</div>';
 
   var foot = '<button class="btn" onclick="closeModal()">Hủy</button>' +
@@ -2613,19 +2775,20 @@ function updateInvDraftTotals() {
   var tEl = document.getElementById("inv-draft-total");
   var rEl = document.getElementById("inv-draft-rem");
   if (tEl) tEl.textContent = fmtMoney(tot);
-  if (rEl) rEl.textContent = fmtMoney(tot - paid);
+  if (rEl) rEl.textContent = fmtMoney(tot - paid - Number(document.getElementById("inv-paid").dataset.receipts));
 }
 function renderInvLines() {
   var M = lastMetrics || computeMetrics();
   var tb = document.getElementById("inv-lines-body");
   if (!tb) return;
+  var stock = new Map(M.invStock.map(function(x){return [x.id, x];}));
   tb.innerHTML = draftInvItems.map(function(it, i) {
     var lineT = (Number(it.qty) || 0) * (Number(it.price) || 0);
     return '<tr>' +
       '<td><select onchange="onInvLineProd(' + i + ',this.value)">' +
         '<option value="' + esc(it.spId) + '">' + esc(it.spId + " — " + (it.spName || "")) + '</option>' +
         state.db.products.filter(function(p) { return p.id !== it.spId; }).map(function(p) {
-          var st = M.invStock.find(function(x) { return x.id === p.id; });
+          var st = stock.get(p.id);
           return '<option value="' + esc(p.id) + '">' + esc(p.id + " — " + p.name) + (st ? " [Tồn:" + st.endQ + "]" : "") + '</option>';
         }).join("") +
       '</select></td>' +
@@ -2636,6 +2799,7 @@ function renderInvLines() {
       '<td><input value="' + esc(it.note || "") + '" placeholder="Tặng/Ghi chú" oninput="draftInvItems[' + i + '].note=this.value"></td>' +
       '<td class="text-center"><button type="button" class="icon-btn danger" onclick="draftInvItems.splice(' + i + ',1);renderInvLines()">×</button></td></tr>';
   }).join("");
+  labelLineItems(tb);
   updateInvDraftTotals();
 }
 function renderInvLineSum(i) {
@@ -2651,14 +2815,15 @@ function onInvLineProd(i, spId) {
     draftInvItems[i].spId = p.id;
     draftInvItems[i].spName = p.name;
     draftInvItems[i].unit = p.unit;
-    var lp = M.soldBySp[p.id] ? M.soldBySp[p.id].lastPrice : (Number(p.price) || 0);
+    var lp = M.soldBySp[p.id]?.lastPrice || Number(p.price) || 0;
     draftInvItems[i].price = isGiftProduct(p) ? 0 : lp;
   }
   renderInvLines();
 }
 function addInvLine() {
   var p = state.db.products[0];
-  draftInvItems.push({ spId: p ? p.id : "", spName: p ? p.name : "", unit: p ? p.unit : "Chai", qty: 12, price: 0, note: "" });
+  if (!p) return toast("Chưa có sản phẩm.", "warn");
+  draftInvItems.push(newInvoiceLine(p));
   renderInvLines();
 }
 function saveInvoice(isEdit) {
@@ -2674,7 +2839,14 @@ function saveInvoice(isEdit) {
   var obj = { id: id, date: date, customerId: custId, paidDirect: paid, dueDate: due, deliveryNote: note, items: deepClone(draftInvItems) };
   if (isEdit) {
     var idx = state.db.invoices.findIndex(function(x) { return x.id === id; });
-    if (idx >= 0) state.db.invoices[idx] = obj;
+    if (idx < 0) return toast("Không tìm thấy hóa đơn.", "err");
+    if (state.db.invoices[idx].customerId !== custId) {
+      var linked = state.db.collections.filter(function(c){return c.invoiceId === id;});
+      if (linked.length && !confirm("Chuyển cả " + linked.length + " phiếu thu của hóa đơn này sang khách hàng vừa chọn?")) return;
+      linked.forEach(function(c){c.customerId = custId;});
+    }
+    state.db.invoices[idx] = obj;
+    delete printInvoiceEdits[id];
   } else {
     state.db.invoices.push(obj);
   }
@@ -2700,11 +2872,13 @@ function openCollectionModal(prefillInvId, editId) {
   }, 0) + 1;
   var idVal = existing ? existing.id : syncUniqueId("PT"+String(nextNum).padStart(3,"0"));
   var invVal = existing ? existing.invoiceId : (prefillInvId || "");
+  if (!M.invRows.length) return toast("Chưa có hóa đơn để thu nợ.", "warn");
   var invOpts = M.invRows.slice().sort(function(a, b) {
     if ((a.remaining > 0) !== (b.remaining > 0)) return b.remaining - a.remaining;
     return (b.date || "").localeCompare(a.date || "");
   });
   if (!invVal && invOpts[0]) invVal = invOpts[0].id;
+  if (existing && !M.invRows.some(function(row){return row.id === invVal;})) invVal = "";
   var selInv = M.invRows.find(function(r) { return r.id === invVal; });
   var amtVal = existing ? existing.amount : (selInv && selInv.remaining > 0 ? selInv.remaining : 0);
 
@@ -2712,9 +2886,10 @@ function openCollectionModal(prefillInvId, editId) {
     '<div class="field"><label>Mã phiếu thu</label><input class="input mono" id="pt-id" value="' + esc(idVal) + '"' + (existing ? " readonly" : "") + '></div>' +
     '<div class="field"><label>Ngày thu</label><input type="date" class="input" id="pt-date" value="' + esc(existing ? existing.date : todayStr()) + '"></div>' +
     '<div class="field col-span-2"><label>Hóa đơn thu nợ</label><select class="select" id="pt-inv" onchange="onPtInvChange(this.value)">' +
+      (!invVal ? '<option value="">Hóa đơn cũ đã bị xóa, hãy chọn lại</option>' : '') +
       invOpts.map(function(r) { return optSel(r.id, r.id + " — " + r.customerName + (r.remaining > 0 ? " [Nợ: " + fmtMoney(r.remaining) + "]" : " [Đã TT]"), invVal); }).join("") +
     '</select></div>' +
-    '<div class="field"><label>Số tiền thu (VNĐ)</label><input type="number" class="input text-right num" id="pt-amt" value="' + amtVal + '">' +
+    '<div class="field"><label>Số tiền thu (VNĐ)</label><input type="number" class="input text-right num" id="pt-amt" data-edit="' + esc(existing ? existing.id : "") + '" value="' + amtVal + '">' +
       '<div class="flex gap-2 mt-2"><button type="button" class="btn btn-xs" onclick="setPtPct(1)">Thu đủ 100%</button><button type="button" class="btn btn-xs" onclick="setPtPct(0.5)">50%</button></div></div>' +
     '<div class="field"><label>Hình thức</label><select class="select" id="pt-method">' +
       optSel("Chuyển khoản", "Chuyển khoản", existing ? existing.method : "Chuyển khoản") +
@@ -2725,16 +2900,19 @@ function openCollectionModal(prefillInvId, editId) {
   openModal(existing ? ("Sửa phiếu thu " + existing.id) : "Tạo phiếu thu nợ mới", body,
     '<button class="btn" onclick="closeModal()">Hủy</button><button class="btn btn-primary" onclick="saveCollection(' + (existing ? "true" : "false") + ')">Lưu phiếu thu</button>', "modal-sm");
 }
+function receiptBalance(invId) {
+  var row = (lastMetrics || computeMetrics()).invRows.find(function(x) { return x.id === invId; });
+  if (!row) return 0;
+  var editId = document.getElementById("pt-amt").dataset.edit;
+  var old = state.db.collections.find(function(x) { return x.id === editId && x.invoiceId === invId; });
+  return Math.max(0, row.remaining + (old ? Number(old.amount) || 0 : 0));
+}
 function onPtInvChange(invId) {
-  var M = lastMetrics || computeMetrics();
-  var r = M.invRows.find(function(x) { return x.id === invId; });
-  if (r && r.remaining > 0) document.getElementById("pt-amt").value = r.remaining;
+  document.getElementById("pt-amt").value = receiptBalance(invId);
 }
 function setPtPct(pct) {
-  var invId = document.getElementById("pt-inv").value;
-  var M = lastMetrics || computeMetrics();
-  var r = M.invRows.find(function(x) { return x.id === invId; });
-  if (r && r.remaining > 0) document.getElementById("pt-amt").value = Math.round(r.remaining * pct);
+  var balance = receiptBalance(document.getElementById("pt-inv").value);
+  document.getElementById("pt-amt").value = Math.round(balance * pct);
 }
 function saveCollection(isEdit) {
   var id = document.getElementById("pt-id").value.trim();
@@ -2746,6 +2924,7 @@ function saveCollection(isEdit) {
   var inv = state.db.invoices.find(function(x) { return x.id === invId; });
   if (!inv || amt <= 0) return toast("Chọn hóa đơn hợp lệ và nhập số tiền > 0!", "err");
   if (!id || (!isEdit && state.db.collections.some(function(x){return x.id===id;}))) return toast("Mã phiếu thu trống hoặc đã tồn tại!","err");
+  if (amt > receiptBalance(invId) && !confirm("Số tiền thu vượt số nợ còn lại của hóa đơn. Bạn vẫn muốn lưu?")) return;
   var obj = { id: id, date: date, invoiceId: invId, customerId: inv.customerId, amount: amt, method: method, note: note };
   if (isEdit) {
     var idx = state.db.collections.findIndex(function(x) { return x.id === id; });
@@ -2767,7 +2946,9 @@ function deleteCollection(id) {
 // --- IMPORT MODAL (BATCH & EDIT SINGLE) ---
 var draftImpLines = [];
 function openImportModal() {
-  draftImpLines = [{ spId: "SP001", spName: state.db.products[0].name, qty: 12, cost: state.db.products[0].cost || 0, note: "" }];
+  var first = state.db.products[0];
+  if (!first) return toast("Hãy thêm sản phẩm trước khi nhập hàng.", "warn");
+  draftImpLines = [{ spId:first.id, spName:first.name, qty:12, cost:first.cost || 0, note:"" }];
   var body = '<div class="form-grid mb-3">' +
     '<div class="field"><label>Ngày nhập kho</label><input type="date" class="input" id="im-date" value="' + todayStr() + '"></div>' +
     '<div class="field"><label>Nhà cung cấp</label><input class="input" id="im-sup" placeholder="GP / RIO / ..."></div>' +
@@ -2798,6 +2979,7 @@ function renderImpLines() {
       '<td><input value="' + esc(it.note) + '" placeholder="TẶNG / ..." oninput="draftImpLines[' + i + '].note=this.value"></td>' +
       '<td class="text-center"><button type="button" class="icon-btn danger" onclick="draftImpLines.splice(' + i + ',1);renderImpLines()">×</button></td></tr>';
   }).join("");
+  labelLineItems(tb);
   var el = document.getElementById("imp-draft-total");
   if (el) el.textContent = fmtMoney(tot);
 }
@@ -2855,7 +3037,7 @@ function openImportRowModal(id) {
     '<div class="field"><label>Ghi chú</label><input class="input" id="ir-note" value="' + esc(im.note || "") + '"></div>' +
   '</div>';
   openModal("Sửa dòng nhập " + id, body,
-    '<button class="btn" onclick="closeModal()">Hủy</button><button class="btn btn-primary" onclick="saveImportRow(\'' + esc(id) + '\')">Cập nhật</button>', "modal-sm");
+    '<button class="btn" onclick="closeModal()">Hủy</button><button class="btn btn-primary" onclick="saveImportRow(' + idArgument(id) + ')">Cập nhật</button>', "modal-sm");
 }
 function saveImportRow(id) {
   var im = state.db.imports.find(function(x) { return x.id === id; });
@@ -3119,7 +3301,38 @@ function writeExcelReport(kind,headers,rows,name) {
   }).catch(function(e){toast("Lỗi xuất Excel: "+e.message,"err");});
 }
 
-function exportExcel(kind) {
+var excelLoader;
+function loadExcelLibrary() {
+  if (window.ExcelJS) return Promise.resolve();
+  if (excelLoader) return excelLoader;
+  excelLoader = new Promise(function(resolve, reject) {
+    var script = document.createElement("script");
+    var timeout = setTimeout(failed, 18000);
+    function failed() {
+      clearTimeout(timeout);
+      script.remove();
+      excelLoader = null;
+      reject(Error("Không tải được thư viện Excel. Kiểm tra mạng rồi bấm xuất lại."));
+    }
+    script.onerror = failed;
+    script.onload = function() {
+      clearTimeout(timeout);
+      if (window.ExcelJS) resolve();
+      else failed();
+    };
+    script.crossOrigin = "anonymous";
+    script.integrity = "sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz";
+    script.src = "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
+    document.head.appendChild(script);
+  });
+  return excelLoader;
+}
+async function exportExcel(kind) {
+  if (!window.ExcelJS) {
+    toast("Đang tải công cụ xuất Excel…");
+    try { await loadExcelLibrary(); }
+    catch (err) { toast(err.message, "err"); return; }
+  }
   var M = lastMetrics || computeMetrics();
   var headers = [], rows = [], name = "GP_RIO_" + kind + "_" + todayStr() + ".xlsx";
   if (kind === "sales") {
@@ -3188,7 +3401,7 @@ document.addEventListener("keydown", function(e) {
 })();
 </script>
 <script src="./vendor/supabase-2.49.4/supabase.js"></script>
-<script src="./sync.js?v=8" onerror="document.getElementById('gp-first-run').classList.remove('hidden');document.getElementById('gp-first-status').textContent='Không tải được mã đồng bộ. Mở lại khi có Internet.';document.getElementById('gp-first-submit').disabled=true;document.getElementById('gp-first-retry').onclick=function(){location.reload()};"></script>
+<script src="./sync.js?v=9" onerror="document.getElementById('gp-first-run').classList.remove('hidden');document.getElementById('gp-first-status').textContent='Không tải được mã đồng bộ. Mở lại khi có Internet.';document.getElementById('gp-first-submit').disabled=true;document.getElementById('gp-first-retry').onclick=function(){location.reload()};"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function() {

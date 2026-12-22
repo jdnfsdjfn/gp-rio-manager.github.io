@@ -49,7 +49,7 @@
   function draw() {
     for (const id of ["gp-sync-status", "gp-first-status", "gp-cloud-indicator"]) {
       const el = document.getElementById(id);
-      if (el) el.textContent = saveError || msg;
+      if (el && el.textContent !== (saveError || msg)) el.textContent = saveError || msg;
     }
     const box = document.querySelector(".gp-cloud-wrap");
     if (box) box.dataset.status = saveError ? "attention" : tone;
@@ -244,6 +244,24 @@
               " đã bị xóa trên thiết bị khác. Kiểm tra và sửa dữ liệu liên quan trước khi đồng bộ.",
           });
         }
+      // A receipt entered concurrently with an invoice reassignment still belongs
+      // to that invoice. Show the proposed customer change before applying it.
+      const customers = new Map(result.invoices.map(x => [x.id, x.customerId]));
+      const priorReceipts = records(base.collections);
+      for (const entry of result.collections) {
+        const customer = customers.get(entry.invoiceId);
+        if (!customer || customer === entry.customerId) continue;
+        const prior = priorReceipts.get(entry.id);
+        if (prior && prior.customerId === entry.customerId && prior.invoiceId === entry.invoiceId &&
+            base.invoices.some(x => x.id === entry.invoiceId && x.customerId === customer)) continue;
+        warnings.push({
+          payment: entry.invoiceId,
+          message: "Hóa đơn " + entry.invoiceId + " đã đổi khách hàng. Chuyển phiếu thu " + entry.id +
+            " (" + fmtMoney(entry.amount) + ") từ " + entry.customerId + " sang " + customer + " theo hóa đơn?",
+          label: "Tôi xác nhận chuyển phiếu thu này",
+        });
+        entry.customerId = customer;
+      }
       const bp = paymentState(base),
         lp = paymentState(local),
         rp = paymentState(remote),
@@ -282,7 +300,9 @@
     );
   }
   function dirty() {
-    return meta && !equal(state.db, JSON.parse(meta.base));
+    // Most polls see the exact JSON we just saved. Fall back to key-order-independent
+    // comparison for older clients and PostgreSQL's jsonb ordering.
+    return meta && snapshot() !== meta.base && !equal(state.db, JSON.parse(meta.base));
   }
   function synced() {
     status("Đã đồng bộ • phiên bản " + meta.revision, "ok");
@@ -448,7 +468,7 @@
           (w.payment
             ? '<label><input type="checkbox" id="gp-payment-' +
               i +
-              '"> Tôi đã kiểm tra, giữ tất cả khoản thu trên</label>'
+              '"> ' + esc(w.label || "Tôi đã kiểm tra, giữ tất cả khoản thu trên") + '</label>'
             : "") +
           "</div>",
       )
@@ -872,6 +892,7 @@
     if (!firstRun && uid && dirty()) tick();
   }
   window.addEventListener("pagehide", flush);
+  window.addEventListener("pageshow", (event) => { if (event.persisted) tick(); });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) flush();
     else tick();

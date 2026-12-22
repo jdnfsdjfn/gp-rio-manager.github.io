@@ -41,7 +41,7 @@ const initial = {
   version: 3,
   company: { name: "Test", shortName: "T" },
   products: [{ id: "P1", name: "Dầu", opening: 10, unit: "L" }],
-  customers: [{ id: "C1", name: "Test" }],
+  customers: [{ id: "C1", name: "Test" }, { id: "C2", name: "Đại lý số hai" }],
   imports: [],
   expenses: [],
   collections: [],
@@ -218,6 +218,23 @@ async function run(engine, executablePath) {
     await now(a);
     await synced(a);
     log("PASS concurrent receipts wait for explicit confirmation");
+    // Simulate another device reassigning the invoice while this one adds a receipt.
+    await a.evaluate(() => openCollectionModal("I1"));
+    db.invoices[0].customerId = "C2";
+    db.collections.forEach((x) => { x.customerId = "C2"; });
+    revision++;
+    await a.locator("#pt-amt").fill("100");
+    await a.locator(".modal-foot .btn-primary").click();
+    await now(a);
+    await a.locator("#gp-review-btn").click();
+    assert.ok((await a.locator(".modal-body").textContent()).includes("sang C2"));
+    assert.equal(db.collections.length, 2);
+    await a.locator("#gp-payment-0").check();
+    await a.locator(".modal-foot .btn-primary").click();
+    await until(() => db.collections.length === 3, "confirm reassignment");
+    assert.ok(db.collections.every((x) => x.customerId === "C2"));
+    await synced(a);
+    log("PASS a concurrent change of customer requires confirmation for the new receipt");
     slow = true;
     const before = patches;
     await save(a, "S1");
@@ -289,6 +306,8 @@ async function run(engine, executablePath) {
       await a.reload();
       assert.equal(await a.evaluate(() => !!window.supabase && !!window.gpSync), true);
       assert.equal(await save(a, "offline"), true);
+      await a.waitForFunction(() => navigator.serviceWorker.controller !== null);
+      assert.ok(await a.evaluate(async () => !!(await caches.match(location.href))));
       await a.reload();
       assert.equal(await a.evaluate(() => state.db.expenses.some((x) => x.id === "offline")), true);
       assert.equal(
@@ -362,13 +381,20 @@ async function run(engine, executablePath) {
     assert.equal(await a.locator("#admin").isVisible(), false);
     await a.evaluate(() => refresh());
     assert.equal(viewerReads, 1);
+    await a.locator('[data-tab="customers"]').click();
+    await a.locator("#search").fill("dai ly");
+    await until(async () => (await a.locator("#results article").count()) === 1, "staff search");
+    assert.equal(await a.locator("#results article h3").textContent(), "Đại lý số hai");
+    await a.evaluate(() => { window.searchInput = document.activeElement; });
     revision++;
-    await a.locator("#refresh").click();
+    await a.evaluate(() => refresh());
     await until(() => viewerReads === 2, "viewer revision change");
     await until(
       async () => (await a.locator("#status").textContent()).includes("Phiên bản " + revision),
       "viewer current",
     );
+    assert.ok(await a.evaluate(() => window.searchInput === document.activeElement && window.searchInput === document.getElementById("search")));
+    log("PASS staff search survives cloud updates and matches Vietnamese accents");
     allowed = false;
     await a.locator("#refresh").click();
     await until(
