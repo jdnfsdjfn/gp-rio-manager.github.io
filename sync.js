@@ -582,7 +582,7 @@
       uid = null;
       meta = null;
       reviewPlan = null;
-      status(firstRun ? "Đăng nhập để tải dữ liệu cloud" : "Chỉ lưu trên máy • đăng nhập để đồng bộ", "attention");
+      status(firstRun ? "" : "Chỉ lưu trên máy • đăng nhập để đồng bộ", "attention");
       return false;
     }
     uid = id;
@@ -721,7 +721,7 @@
       '<p class="mt-3 text-muted">Thiết bị mới sẽ tải dữ liệu sau khi đăng nhập. Nếu máy này đã có dữ liệu riêng, hãy tải bản sao lưu JSON trước khi chọn bản cloud.</p>' +
       '<div class="flex flex-wrap gap-2 mt-3"><button class="btn btn-primary" onclick="gpSync.login()">Đăng nhập</button><button class="btn" onclick="gpSync.initCloud()">Tạo bản cloud đầu tiên</button><button class="btn" onclick="gpSync.loadCloud()">Tải bản cloud về máy</button><button class="btn" onclick="gpSync.logout()">Đăng xuất</button></div>';
     openModal(
-      "Đồng bộ máy tính & iPhone",
+      "Đồng bộ dữ liệu",
       body,
       '<button class="btn" onclick="closeModal()">Đóng</button>',
       "modal-lg",

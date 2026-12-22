@@ -2,9 +2,9 @@
 <html lang="vi" translate="no">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
 <meta name="google" content="notranslate">
-<title>GP &amp; RIO Manager — Xuân Trường Land</title>
+<title>GP &amp; RIO Manager — Xuân Trường Lubricant</title>
 <style>
 :root {
   --bg: #0b1120;
@@ -92,99 +92,6 @@ a { color: var(--blue); text-decoration: none; }
 .mb-3 { margin-bottom: 12px; }
 .mb-4 { margin-bottom: 16px; }
 
-/* Layout */
-.app { display: flex; min-height: 100vh; }
-.sidebar {
-  width: 248px;
-  flex-shrink: 0;
-  background: var(--surface);
-  border-right: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  position: fixed;
-  top: 0; left: 0; bottom: 0;
-  z-index: 40;
-  transition: transform 0.22s ease;
-}
-.sidebar-backdrop {
-  position: fixed; inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  z-index: 35;
-  display: none;
-}
-.brand {
-  display: flex; align-items: center; gap: 11px;
-  padding: 16px 18px;
-  border-bottom: 1px solid var(--border);
-}
-.brand-badge {
-  width: 38px; height: 38px; border-radius: 11px;
-  background: linear-gradient(135deg, #10b981, #0ea5e9);
-  color: #fff; font-weight: 800; font-size: 14px;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
-  flex-shrink: 0;
-}
-.brand-title { font-weight: 700; font-size: 14px; line-height: 1.25; }
-.brand-sub { font-size: 11.5px; color: var(--muted); }
-.nav { padding: 10px 10px; overflow-y: auto; flex: 1; }
-.nav-group {
-  font-size: 10.5px; font-weight: 700; text-transform: uppercase;
-  letter-spacing: 0.06em; color: var(--muted);
-  padding: 12px 10px 5px;
-}
-.nav-btn {
-  width: 100%; display: flex; align-items: center; gap: 10px;
-  padding: 9px 11px; border-radius: 9px; border: none;
-  background: transparent; color: var(--text-dim);
-  cursor: pointer; font-weight: 500; text-align: left;
-  transition: background 0.15s, color 0.15s;
-  margin-bottom: 2px;
-}
-.nav-btn svg { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.85; }
-.nav-btn:hover { background: var(--surface-3); color: var(--text); }
-.nav-btn.active {
-  background: var(--emerald-bg);
-  color: var(--emerald);
-  font-weight: 600;
-}
-.nav-btn.active svg { opacity: 1; }
-.nav-badge {
-  margin-left: auto; font-size: 11px; font-weight: 700;
-  padding: 1px 7px; border-radius: 999px;
-  background: var(--red-bg); color: var(--red);
-}
-.nav-badge.neutral { background: var(--surface-3); color: var(--muted); }
-.sidebar-foot {
-  padding: 12px 14px; border-top: 1px solid var(--border);
-  font-size: 11.5px; color: var(--muted);
-  display: flex; align-items: center; justify-content: space-between;
-}
-.save-dot {
-  width: 7px; height: 7px; border-radius: 50%;
-  background: var(--emerald); display: inline-block; margin-right: 6px;
-}
-
-.main {
-  flex: 1; margin-left: 248px; min-width: 0;
-  display: flex; flex-direction: column;
-}
-.topbar {
-  position: sticky; top: 0; z-index: 25;
-  background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--border);
-  padding: 12px 22px;
-  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
-}
-.hamburger {
-  display: none; border: 1px solid var(--border);
-  background: var(--surface-2); border-radius: 9px;
-  padding: 7px 9px; cursor: pointer;
-}
-.page-title { font-size: 17px; font-weight: 700; line-height: 1.2; }
-.page-sub { font-size: 12px; color: var(--muted); }
-.content { padding: 20px 22px 48px; max-width: 1480px; width: 100%; margin: 0 auto; }
 
 /* Buttons */
 .btn {
@@ -454,13 +361,7 @@ tbody tr:hover { background: var(--surface-2); }
   .grid-dash, .grid-3 { grid-template-columns: 1fr; }
 }
 @media (max-width: 820px) {
-  .sidebar { transform: translateX(-100%); }
-  .sidebar.open { transform: translateX(0); }
-  .sidebar-backdrop.open { display: block; }
   .main { margin-left: 0; }
-  .hamburger { display: inline-flex; }
-  .content { padding: 14px 12px 44px; }
-  .topbar { padding: 10px 12px; }
   .grid-2, .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
   .col-span-2 { grid-column: span 1; }
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
@@ -487,7 +388,7 @@ tbody tr:hover { background: var(--surface-2); }
 @media print {
   @page { margin: 10mm; }
   body { background: #fff !important; color: #000 !important; }
-  .sidebar, .sidebar-backdrop, .topbar, .no-print, .modal-overlay, .toast-wrap, .chart-tooltip {
+  .topbar, .no-print, .modal-overlay, .toast-wrap, .chart-tooltip {
     display: none !important;
   }
   .main { margin-left: 0 !important; }
@@ -499,160 +400,6 @@ tbody tr:hover { background: var(--surface-2); }
     padding: 0 !important;
     border-radius: 0 !important;
   }
-}
-
-/* === MODERN UI REFRESH — Xuân Trường Land === */
-:root {
-  --bg: #0a1020;
-  --surface: #101a2d;
-  --surface-2: #142139;
-  --surface-3: #1b2b45;
-  --border: rgba(148, 163, 184, .14);
-  --text: #f4f7fb;
-  --text-dim: #d2dced;
-  --muted: #91a3bd;
-  --emerald: #34d399;
-  --emerald-bg: rgba(52, 211, 153, .12);
-  --blue: #60a5fa;
-  --blue-bg: rgba(96, 165, 250, .12);
-  --amber: #fbbf24;
-  --amber-bg: rgba(251, 191, 36, .12);
-  --red: #fb7185;
-  --red-bg: rgba(251, 113, 133, .12);
-  --purple: #c4b5fd;
-  --purple-bg: rgba(196, 181, 253, .12);
-  --cyan: #67e8f9;
-  --shadow: 0 18px 45px rgba(0,0,0,.22);
-  --radius: 18px;
-  --radius-sm: 11px;
-}
-[data-theme="light"] {
-  --bg: #f3f6fb;
-  --surface: #ffffff;
-  --surface-2: #f7f9fd;
-  --surface-3: #edf2f9;
-  --border: rgba(100,116,139,.18);
-  --text: #152238;
-  --text-dim: #33445e;
-  --muted: #718198;
-  --emerald: #059669;
-  --emerald-bg: rgba(5,150,105,.09);
-  --blue: #2563eb;
-  --blue-bg: rgba(37,99,235,.09);
-  --amber: #b77905;
-  --amber-bg: rgba(183,121,5,.09);
-  --red: #e11d48;
-  --red-bg: rgba(225,29,72,.09);
-  --purple: #7c3aed;
-  --purple-bg: rgba(124,58,237,.09);
-  --shadow: 0 14px 36px rgba(30,41,59,.07);
-}
-html, body { background: var(--bg); }
-body {
-  background-image: radial-gradient(ellipse at 78% -15%, rgba(16,185,129,.09), transparent 38%),
-                    radial-gradient(ellipse at -10% 35%, rgba(59,130,246,.055), transparent 32%);
-}
-.sidebar {
-  background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--surface) 94%, #07101e) 100%);
-  border-right-color: var(--border);
-  box-shadow: 8px 0 28px rgba(0,0,0,.07);
-}
-.brand { padding: 20px 18px; border-bottom-color: var(--border); }
-.brand-badge {
-  width: 42px; height: 42px; border-radius: 13px;
-  background: linear-gradient(140deg, #10b981 0%, #0ea5e9 55%, #6366f1 100%);
-  box-shadow: 0 8px 22px rgba(16,185,129,.24);
-  letter-spacing: -.04em;
-}
-.brand-title { font-size: 14.5px; letter-spacing: -.025em; }
-.brand-sub { margin-top: 3px; letter-spacing: .015em; }
-.nav { padding: 14px 11px; }
-.nav-group { padding: 15px 11px 7px; letter-spacing: .11em; font-size: 10px; }
-.nav-btn {
-  padding: 10px 12px; border-radius: 11px; margin-bottom: 4px;
-  transition: background .18s ease, color .18s ease, transform .18s ease;
-}
-.nav-btn:hover { transform: translateX(2px); }
-.nav-btn.active {
-  background: linear-gradient(100deg, rgba(52,211,153,.15), rgba(52,211,153,.055));
-  box-shadow: inset 3px 0 0 var(--emerald);
-}
-.sidebar-foot { padding: 14px 16px; border-top-color: var(--border); }
-.main { min-height: 100vh; }
-.topbar {
-  padding: 14px 26px;
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  backdrop-filter: blur(18px) saturate(150%);
-  border-bottom-color: var(--border);
-}
-.page-title { font-size: 19px; letter-spacing: -.035em; }
-.page-sub { margin-top: 3px; }
-.content { padding: 24px 26px 52px; }
-.card, .kpi, .batch-card, .table-wrap {
-  border-color: var(--border);
-  box-shadow: var(--shadow);
-}
-.card {
-  border-radius: 18px; padding: 19px 20px;
-  background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--surface) 96%, #172b45));
-}
-.card-title { font-size: 15px; letter-spacing: -.015em; }
-.kpi {
-  border-radius: 17px; padding: 18px 19px;
-  background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--surface) 95%, var(--kpi-color, #10b981)));
-}
-.kpi::before { width: 4px; opacity: .9; }
-.kpi-label { text-transform: uppercase; letter-spacing: .055em; font-size: 10.5px; }
-.kpi-value { font-size: clamp(20px, 1.7vw, 26px); letter-spacing: -.04em; margin-top: 8px; }
-.kpi-sub { margin-top: 7px; }
-.kpi:hover { transform: translateY(-3px); box-shadow: 0 22px 48px rgba(0,0,0,.24); }
-.grid-2, .grid-3, .grid-dash, .kpi-grid { gap: 16px; }
-.btn {
-  border-radius: 10px; min-height: 38px; padding: 9px 14px;
-  transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
-}
-.btn-primary, .btn-blue {
-  box-shadow: 0 5px 15px rgba(16,185,129,.15);
-}
-.btn-primary:hover, .btn-blue:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(16,185,129,.22); }
-.icon-btn { border-radius: 9px; }
-.input, .select, .textarea {
-  border-radius: 10px; min-height: 39px; padding: 9px 12px;
-  transition: border-color .15s ease, box-shadow .15s ease;
-}
-.input:focus, .select:focus, .textarea:focus { box-shadow: 0 0 0 3px rgba(52,211,153,.13); }
-.subtabs { border-radius: 12px; padding: 5px; }
-.subtab { border-radius: 9px; padding: 7px 14px; }
-.chip { border-radius: 10px; }
-.table-wrap { border-radius: 15px; }
-th { padding: 12px 14px; font-size: 10.5px; letter-spacing: .075em; }
-td { padding: 11px 14px; }
-tbody tr { transition: background .12s ease; }
-tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 85%, var(--emerald-bg)); }
-.badge { padding: 4px 9px; font-size: 10.5px; letter-spacing: .01em; }
-.modal {
-  border-radius: 20px; border-color: var(--border);
-  box-shadow: 0 28px 90px rgba(0,0,0,.42);
-}
-.modal-head { padding: 18px 22px; }
-.modal-body { padding: 20px 22px; }
-.modal-foot { padding: 15px 22px; }
-.toast { border-radius: 13px; backdrop-filter: blur(12px); }
-.batch-card { border-radius: 15px; }
-.batch-head { padding: 14px 17px; }
-@media (max-width: 820px) {
-  .topbar { padding: 11px 14px; }
-  .content { padding: 17px 13px 42px; }
-  .kpi-grid { gap: 10px; }
-  .card { padding: 15px; border-radius: 15px; }
-  .kpi { padding: 14px 15px; border-radius: 14px; }
-  .kpi-label { font-size: 10px; }
-  .kpi-value { font-size: 17px; }
-}
-@media (max-width: 460px) {
-  .kpi-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .kpi-value { font-size: 15px; overflow-wrap: anywhere; white-space: normal; }
-  .page-title { font-size: 16px; }
 }
 
 
@@ -670,54 +417,22 @@ tbody tr:hover { background: color-mix(in srgb, var(--surface-2) 85%, var(--emer
 }
 
 
-/* Game-inspired management UI — screen only; print layouts stay unchanged */
-.mobile-game-nav{display:none}
-@media screen{
-:root{--game-panel:#1b2839;--game-soft:#223247;--game-mint:#6ae6a6;--game-ink:#09291e;--game-line:rgba(149,174,206,.15)}
-[data-theme="light"]{--game-panel:#fff;--game-soft:#eaf0f5;--game-mint:#087e58;--game-ink:#fff;--game-line:#dce5ed}
-body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgba(45,180,138,.15),transparent 32%),radial-gradient(ellipse at 25% 100%,rgba(55,102,185,.08),transparent 35%)}
-.sidebar{background:var(--surface);box-shadow:none}.nav-btn{min-height:42px}.nav-btn.active{box-shadow:inset 3px 0 0 var(--emerald);background:linear-gradient(100deg,var(--emerald-bg),var(--surface-2))}.nav-btn span:not(.nav-badge){min-width:0;flex:1}.brand{padding:18px 16px}.nav-group{font-size:10px}.topbar{background:color-mix(in srgb,var(--bg) 85%,transparent);padding:15px 24px;backdrop-filter:blur(16px)}.page-title{font-size:23px;font-weight:800;letter-spacing:-.045em}.content{padding-top:20px;max-width:1550px}
-.btn-primary{background:var(--game-mint);border-color:var(--game-mint);color:var(--game-ink);box-shadow:0 3px 0 color-mix(in srgb,var(--game-mint) 55%,#12291e);font-weight:750}.btn-primary:hover{background:color-mix(in srgb,var(--game-mint) 90%,white);color:var(--game-ink);border-color:var(--game-mint)}.btn-primary:active{transform:translateY(2px);box-shadow:none}
-.game-sales{display:grid;gap:12px;min-width:0}.sales-command{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.sales-search{position:relative;flex:1 1 240px;min-width:0}.sales-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:19px;height:19px;color:var(--muted);pointer-events:none}.sales-search .input{width:100%;max-width:none;min-width:0;padding-left:39px;background:var(--game-panel);min-height:44px}.sales-pills{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.sales-pill{border:1px solid var(--game-line);background:var(--game-panel);border-radius:999px;padding:9px 13px;font-size:12px;font-weight:650;color:var(--text-dim);cursor:pointer;white-space:nowrap}.sales-pill.active{background:var(--game-mint);color:var(--game-ink);border-color:var(--game-mint)}.sales-pill.overdue:not(.active){color:var(--red)}.sales-tools{display:flex;gap:7px}.sales-advanced{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end;gap:10px;box-shadow:none}.sales-advanced select{min-width:0;width:100%}
-.sales-hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}.hud-stat{padding:11px 13px;border:1px solid var(--game-line);border-radius:12px;background:var(--surface);min-width:0}.hud-stat span,.ticket-money span,.game-detail-grid span{display:block;font-size:11.5px;color:var(--muted);font-weight:500}.hud-stat strong{font-size:17px;display:block;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.hud-stat small{font-size:11px;color:var(--muted);font-weight:500}
-.sales-list{display:grid;gap:8px}.sales-ticket{display:grid;grid-template-columns:minmax(132px,.95fr) minmax(155px,1.5fr) minmax(105px,.85fr) minmax(105px,.85fr) minmax(90px,auto) auto;align-items:center;gap:12px;background:var(--game-panel);border:1px solid var(--game-line);border-radius:14px;padding:12px 14px;min-width:0;transition:border-color .18s,transform .18s,background .18s}.sales-ticket:hover{border-color:color-mix(in srgb,var(--game-mint) 40%,var(--game-line));transform:translateY(-1px)}.ticket-overdue{border-left:3px solid var(--red)}.ticket-id{display:flex;align-items:center;gap:9px;min-width:0}.ticket-id b{font-size:12.5px;overflow-wrap:anywhere}.ticket-id div>span,.ticket-customer>span{display:block;font-size:11.5px;color:var(--muted);line-height:1.4}.ticket-icon,.quest-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;background:var(--game-soft);border:1px solid var(--game-line);border-radius:11px;color:var(--text-dim)}.ticket-icon svg,.quest-icon svg{width:20px;height:20px}.ticket-customer{min-width:0}.ticket-customer b{font-size:13.5px;display:block;overflow-wrap:anywhere;margin-bottom:3px}.ticket-note{white-space:normal}.ticket-money{min-width:0}.ticket-money b{font-size:13.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;display:block;line-height:1.35}.ticket-status .badge{font-size:11px;white-space:normal;text-align:center}.ticket-actions{display:flex;gap:6px;justify-content:flex-end}.ticket-actions button{min-height:38px;min-width:38px}.ticket-actions .ticket-pay{min-width:50px}.ticket-more{font-size:16px;letter-spacing:1px;font-weight:800}.ticket-print svg{width:17px;height:17px}.sales-empty{text-align:center;padding:30px}.game-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.game-detail-grid b{display:block;font-size:14px}.game-action-list{display:grid;grid-template-columns:1fr;gap:8px}.game-action-list .btn{min-height:44px;justify-content:flex-start}
-.game-hub{display:flex;justify-content:space-between;align-items:center;gap:20px;background:linear-gradient(120deg,var(--game-panel),color-mix(in srgb,var(--game-panel) 83%,#0b926b));border:1px solid var(--game-line);border-radius:18px;padding:20px 22px}.hub-kicker{font-size:10px;letter-spacing:.14em;font-weight:800;color:var(--emerald)}.hub-copy h2{font-size:22px;letter-spacing:-.035em;margin:4px 0}.hub-copy p,.hub-progress small{color:var(--muted);font-size:12px}.hub-progress{width:min(36%,300px);min-width:140px}.hub-progress>span{font-size:12px;color:var(--text-dim)}.hub-progress strong{font-size:23px;color:var(--emerald);display:block}.hub-progress .bar-bg{height:8px;margin:5px 0}.game-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.game-quest{display:flex;align-items:center;gap:10px;text-align:left;background:var(--game-panel);border:1px solid var(--game-line);padding:13px;border-radius:14px;cursor:pointer;color:var(--text);min-width:0}.game-quest:hover{border-color:var(--emerald)}.game-quest b,.game-quest small{display:block;overflow-wrap:anywhere}.game-quest b{font-size:13px}.game-quest small{font-size:11px;color:var(--muted)}.quest-icon{color:var(--emerald);background:var(--emerald-bg)}.quest-amber{color:var(--amber);background:var(--amber-bg)}.quest-blue{color:var(--blue);background:var(--blue-bg)}.kpi,.card,.table-wrap{box-shadow:0 6px 18px rgba(0,0,0,.07)}
-@media(max-width:1180px) and (min-width:821px){.sales-ticket{grid-template-columns:minmax(110px,.85fr) minmax(125px,1.3fr) minmax(93px,.8fr) minmax(93px,.8fr) auto;gap:9px}.ticket-status{grid-column:2;grid-row:2}.ticket-actions{grid-column:5;grid-row:1/3}.ticket-icon{width:30px;height:30px}.ticket-id{gap:5px}.sales-ticket{padding:9px 10px}}
-@media(max-width:820px){
-  .topbar{padding:12px 14px;gap:9px}.page-title{font-size:18px}.page-sub{font-size:11px;line-height:1.35}.content{padding:14px 12px calc(88px + env(safe-area-inset-bottom,0px))}.sidebar{z-index:50}.sidebar-backdrop{z-index:45}.mobile-game-nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;z-index:30;background:color-mix(in srgb,var(--surface) 96%,transparent);border-top:1px solid var(--game-line);padding:7px 6px calc(7px + env(safe-area-inset-bottom,0px));backdrop-filter:blur(18px)}.game-nav-item{border:none;background:transparent;color:var(--muted);min-height:47px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:650;cursor:pointer;border-radius:11px;padding:3px 1px}.game-nav-item.active{color:var(--emerald);background:var(--emerald-bg)}.game-nav-item svg{width:21px;height:21px}.game-nav-create svg{width:34px;height:34px;background:var(--game-mint);color:var(--game-ink);padding:7px;border-radius:12px}.game-nav-create{color:var(--text)}.nav-dots{font-size:18px;line-height:21px;height:21px}.toast-wrap{bottom:calc(80px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px);right:12px}
-  .sales-command{gap:8px}.sales-search{flex:1 0 100%}.sales-pills{flex-wrap:nowrap;overflow-x:auto;max-width:100%;padding:2px 0 4px;scrollbar-width:none}.sales-pill{padding:8px 12px;font-size:12px;min-height:36px}.sales-tools{width:100%;justify-content:flex-end}.sales-advanced{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px}.sales-hud{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.hud-stat{padding:9px 10px}.hud-stat strong{font-size:15px}
-  .sales-ticket{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:9px 10px;padding:13px 12px;border-radius:15px}.ticket-id{grid-column:1/3;grid-row:1}.ticket-status{grid-column:3;grid-row:1;justify-self:end}.ticket-customer{grid-column:1/-1;grid-row:2}.ticket-customer b{font-size:14px}.ticket-money{grid-column:1;grid-row:3}.ticket-debt{grid-column:2;grid-row:3}.ticket-actions{grid-column:3;grid-row:3}.ticket-money b{font-size:13px}.ticket-money span{font-size:10.5px}.ticket-actions button{min-width:40px;min-height:42px}.ticket-actions .ticket-pay{min-width:43px;padding:8px 10px}.ticket-icon{width:33px;height:33px}.ticket-status .badge{font-size:10px;padding:4px 7px}
-  .game-hub{padding:15px;gap:10px;align-items:flex-start;flex-direction:column}.hub-progress{width:100%}.hub-copy h2{font-size:20px}.game-quick{grid-template-columns:1fr;gap:7px}.game-quest{padding:10px 12px}.game-quest .quest-icon{width:34px;height:34px}.game-quest b{font-size:13px}.game-quest small{font-size:11px}.modal{max-height:calc(100dvh - 24px)}.modal-body{padding:14px}.modal-foot{padding:12px}.input,.select,.textarea{max-width:100%}
-}
-@media(max-width:355px){.sales-ticket{gap:8px;padding:10px}.ticket-actions{gap:4px}.ticket-actions button{min-width:34px}.ticket-money b{font-size:12px}.ticket-status .badge{font-size:9px}}
-@media(prefers-reduced-motion:reduce){.sales-ticket,.btn,.nav-btn{transition:none!important;transform:none!important}}
-}
-@media print{.mobile-game-nav{display:none!important}}
 
-
-.gp-first-run {position:fixed;inset:0;z-index:65;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;overflow:auto}
-.gp-first-card{width:min(100%,430px);border:1px solid var(--border);border-radius:20px;background:var(--surface);padding:24px;box-shadow:var(--shadow);display:grid;gap:12px;text-align:center;max-height:100%;overflow:auto}
-.gp-first-card img{margin:0 auto;border-radius:16px}.gp-first-card h2{font-size:21px}.gp-first-card p{font-size:13px;color:var(--text-dim);overflow-wrap:anywhere}.gp-first-card form{display:grid;gap:12px;text-align:left}.gp-first-card input{font-size:16px;min-width:0;width:100%}.gp-first-card .btn{min-height:44px;white-space:normal;text-decoration:none}.gp-first-card #gp-first-status{color:var(--amber)}
-@media print{.gp-first-run{display:none!important}}
-
-.gp-cloud-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--muted);font-size:11px;max-width:290px;overflow-wrap:anywhere}.sync-compare{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:var(--surface-2);padding:9px;border-radius:8px;font-size:11px}.gp-cloud-wrap .btn,.gp-cloud-wrap[data-status="attention"]{color:var(--amber)}.gp-cloud-wrap[data-status="ok"]{color:var(--emerald)}@media(max-width:820px){.gp-cloud-wrap{order:4;flex-basis:100%;max-width:100%}}@media print{.gp-cloud-wrap{display:none!important}}
+.sync-compare{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto;background:var(--surface-2);padding:9px;border-radius:8px;font-size:11px}
 </style>
-<link rel="manifest" href="./manifest.webmanifest?v=5">
+<link rel="manifest" href="./manifest.webmanifest?v=10">
 <link rel="apple-touch-icon" href="./xt-v4-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GP &amp; RIO">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#101a2d">
+<meta name="theme-color" content="#003441">
 <style>
 @media screen and (max-width:820px) {
-  .topbar { padding-top: max(12px, env(safe-area-inset-top)); }
-  .sidebar-foot { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
 
   .input, .select, .textarea, input[type="text"], input[type="number"], input[type="date"], select, textarea { font-size:16px; }
 }
 /* Keep wide reports inside their own scroll area and the editor in the viewport. */
 @media screen {
-  .game-sales, .sales-list { grid-template-columns:minmax(0,1fr); }
   .sales-command, .sales-pills, .field, .field .flex, .field input, .field select,
   .modal, .modal-body, .grid-2 > *, .grid-dash > *, .grid-3 > * { min-width:0; }
   .field input:not([type=checkbox]), .field select, .toolbar select, .card select { max-width:100%; }
@@ -742,30 +457,12 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
   .print-sheet { overflow-x:auto; color-scheme:light; }
   .print-sheet .ps-head > div:first-child { min-width:0; overflow-wrap:anywhere; }
   .toast-wrap { pointer-events:none; }
-  .ticket-id > div { min-width:0; }
-  .ticket-note,.row-summary > span,.kpi-value { overflow-wrap:anywhere; }
-  .gp-first-card, .gp-first-card form { grid-template-columns:minmax(0,1fr); }
+  .row-summary > span,.kpi-value { overflow-wrap:anywhere; }
   .sales-ticket,.batch-card { content-visibility:auto; contain-intrinsic-size:auto 90px; }
 }
-@media screen and (max-width:900px) {
-  .game-sales .sales-ticket { grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; gap:9px; }
-  .game-sales .ticket-id {grid-column:1/3; grid-row:1}
-  .game-sales .ticket-status {grid-column:3; grid-row:1; justify-self:end}
-  .ticket-customer {grid-column:1/-1; grid-row:2}
-  .ticket-money {grid-column:1; grid-row:3}
-  .ticket-debt {grid-column:2; grid-row:3}
-  .game-sales .ticket-actions {grid-column:3; grid-row:3}
-  .sales-ticket { contain-intrinsic-size:auto 150px; }
-}
+
 @media screen and (max-width:820px) {
-  .topbar {padding:8px 12px;gap:6px 9px}
-  .topbar > .hamburger + div {flex:1 1 155px}
-  .topbar .page-sub, #topbar-actions:empty {display:none}
-  .topbar .page-title {font-size:16px;line-height:1.25}
-  #topbar-actions .btn {min-height:38px;padding:7px 10px}
-  .gp-cloud-wrap {font-size:12px;line-height:1.25}
-  .gp-cloud-wrap .btn {min-height:32px;padding:6px 9px}
-  .content {padding-bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+
   .form-grid,.form-grid-3,.grid-2,.grid-3,.grid-dash {grid-template-columns:minmax(0,1fr)}
   .subtabs {max-width:100%;flex-wrap:wrap}
   .toolbar {gap:8px}
@@ -795,15 +492,9 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
   .print-sheet th {white-space:normal;letter-spacing:0}
   .print-sheet td {overflow-wrap:anywhere}
   .card .select,.toolbar .select {min-width:0!important}
-  .gp-first-run {padding:12px}
-  .gp-first-card {padding:18px;gap:10px}
 }
 @media screen and (max-width:380px) {
-  .game-sales .ticket-id .ticket-icon {display:none}
-  .game-sales .ticket-money b {font-size:12px}
-  .game-sales .sales-ticket {gap:8px 6px;padding:11px 8px}
-  .game-sales .ticket-actions {gap:4px}
-  .ticket-actions .ticket-pay {padding:6px;min-width:37px}
+
   .modal-foot {gap:6px}
   .modal-foot .btn {font-size:13px;padding:8px 10px}
   #topbar-actions .btn {font-size:12px;padding:7px}
@@ -822,56 +513,66 @@ body{background:var(--bg);background-image:radial-gradient(ellipse at 92% 0%,rgb
   .print-sheet.a5 td,.print-sheet.a5 th {padding:4px}
 }
 </style>
+<link rel="stylesheet" href="./interface.css?v=10">
 </head>
 <body class="notranslate">
 <div class="app">
-  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="toggleSidebar(false)"></div>
-  <aside class="sidebar" id="sidebar">
-    <div class="brand">
-      <div class="brand-badge" id="brand-short">XT</div>
-      <div style="min-width:0">
-        <div class="brand-title">GP &amp; RIO Manager</div>
-        <div class="brand-sub" id="brand-sub">Xuân Trường Land</div>
-      </div>
-    </div>
-    <nav class="nav" id="sidebar-nav"></nav>
-    <div class="sidebar-foot">
-      <span><span class="save-dot"></span><span id="save-status">Lưu trên thiết bị</span></span>
-      <button class="icon-btn" title="Đổi giao diện Sáng/Tối" onclick="toggleTheme()" id="theme-btn">☀</button>
-    </div>
-  </aside>
-
-  <div class="main">
-    <header class="topbar">
-      <button class="hamburger" onclick="toggleSidebar(true)" aria-label="Menu">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  <header class="mast no-print">
+    <div class="mast-inner">
+      <button class="logo" onclick="goTab('dashboard')" aria-label="GP &amp; RIO – Tổng quan">
+        <span class="mark" id="brand-short">XT</span><span>GP &amp; RIO<small>Xuân Trường</small></span>
       </button>
-      <div style="min-width:0">
-        <div class="page-title" id="page-title">Tổng Quan</div>
-        <div class="page-sub" id="page-sub">Báo cáo doanh thu, công nợ, tồn kho thời gian thực</div>
+      <nav id="primary-nav" aria-label="Điều hướng chính"></nav>
+      <div class="gp-cloud-wrap">
+        <span id="gp-cloud-indicator" role="status" aria-live="polite">Đang kiểm tra đồng bộ…</span>
+        <button class="btn btn-xs hidden" id="gp-review-btn" onclick="gpSync.review()">Đối chiếu</button>
+        <button class="btn btn-xs hidden" id="gp-retry-btn" onclick="gpSync.now()">Thử lại</button>
+        <button class="btn btn-xs hidden" id="gp-link-btn" onclick="gpSync.open()">Đăng nhập</button>
       </div>
-      <div class="gp-cloud-wrap no-print"><span id="gp-cloud-indicator" role="status" aria-live="polite">Đang kiểm tra đồng bộ…</span><button class="btn btn-xs hidden" id="gp-review-btn" onclick="gpSync.review()">Đối chiếu</button><button class="btn btn-xs hidden" id="gp-retry-btn" onclick="gpSync.now()">Thử lại</button><button class="btn btn-xs hidden" id="gp-link-btn" onclick="gpSync.open()">Đăng nhập</button></div><div class="ml-auto flex gap-2 flex-wrap" id="topbar-actions"></div>
+      <button class="icon-btn sync-now" title="Đồng bộ ngay" aria-label="Đồng bộ ngay" onclick="window.gpSync && gpSync.now()">
+        <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14-4L4 9m0-5v5h5m-5 4a8 8 0 0 0 14 4l2-2m0 5v-5h-5"/></svg>
+      </button>
+    </div>
+  </header>
+  <div class="main">
+    <header class="topbar no-print">
+      <h1 id="page-title"></h1>
+      <div id="sections"></div>
+      <div id="topbar-actions"></div>
     </header>
-    <main class="content" id="view-root"></main>
-    <nav id="mobile-game-nav" class="mobile-game-nav no-print" aria-label="Điều hướng nhanh"></nav>
+    <main id="view-root" class="content"></main>
   </div>
+  <span class="sr-only" id="save-status" role="status"></span>
 </div>
-
-
-<div id="gp-first-run" class="gp-first-run hidden no-print" role="dialog" aria-modal="true" aria-labelledby="gp-first-title">
-  <div class="gp-first-card">
-    <img src="./xt-v4-192.png" alt="" width="76" height="76">
-    <h2 id="gp-first-title">GP &amp; RIO Manager</h2>
-    <p>Đăng nhập tài khoản Admin để tự động tải dữ liệu đã lưu từ Supabase về điện thoại hoặc máy tính mới.</p>
-    <form id="gp-first-form">
-      <div class="field"><label for="gp-first-email">Email</label><input class="input" id="gp-first-email" type="email" autocomplete="username" required></div>
-      <div class="field"><label for="gp-first-pass">Mật khẩu</label><input class="input" id="gp-first-pass" type="password" autocomplete="current-password" required></div>
-      <button class="btn btn-primary" id="gp-first-submit" type="submit">Đăng nhập &amp; tải dữ liệu</button>
-    </form>
-    <p id="gp-first-status" role="status" aria-live="polite"></p>
-    <button id="gp-first-retry" class="btn" type="button">Thử lại kết nối</button>
-    <button id="gp-first-relogin" class="btn" type="button">Đăng nhập lại</button>
-    <a class="btn" href="./viewer.html">Tài khoản nhân viên — Chỉ xem</a>
+<div id="gp-first-run" class="entry hidden no-print" role="dialog" aria-modal="true" aria-labelledby="gp-first-title">
+  <aside class="splash">
+  <div class="logo"><span class="mark">XT</span><span>GP &amp; RIO Manager<small>Xuân Trường Lubricant</small></span></div>
+  <div class="intro">
+    <h1>Quản lý bán hàng, <br>công nợ &amp; tồn kho <br>dầu nhớt tập trung</h1>
+    <p>Đồng bộ hóa đơn, phiếu thu nợ và giá vốn bình quân giữa máy tính và điện thoại qua Supabase.</p>
+    <div class="features">
+      <div><svg viewBox="0 0 24 24"><path d="M6 18a4 4 0 0 1-1-8 7 7 0 0 1 14 1 3.5 3.5 0 0 1 0 7H6Zm3-6 3 3 4-5"/></svg> Tự động sao lưu và khôi phục dữ liệu</div>
+      <div><svg viewBox="0 0 24 24"><path d="M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2Zm4-12h6m-6 5h5"/></svg> In phiếu xuất kho và theo dõi tuổi nợ</div>
+    </div>
+  </div>
+  <footer>© Xuân Trường Lubricant <span>GP &amp; RIO</span></footer>
+</aside>
+  <div class="entry-body">
+    <div class="entry-card">
+      <div class="entry-head"><h2 id="gp-first-title">Đăng nhập hệ thống</h2><span class="tag" id="network"></span></div>
+      <p>Đăng nhập tài khoản quản trị để đồng bộ dữ liệu trên máy tính và điện thoại.</p>
+      <form id="gp-first-form">
+        <label>Email quản trị<input id="gp-first-email" type="email" placeholder="Nhập địa chỉ email" autocomplete="username" autocapitalize="none" required></label>
+        <label>Mật khẩu<input id="gp-first-pass" type="password" placeholder="••••••••" autocomplete="current-password" required></label>
+        <button class="btn btn-primary" id="gp-first-submit" type="submit"><svg viewBox="0 0 24 24"><path d="M7 18H6a4 4 0 0 1 0-8 6 6 0 0 1 12 1 3.5 3.5 0 0 1 0 7h-2M12 10v9m-3-3 3 3 3-3"/></svg>Đăng nhập &amp; tải dữ liệu</button>
+      </form>
+      <p id="gp-first-status" role="status" aria-live="polite"></p>
+      <div class="entry-actions">
+        <button class="btn" id="gp-first-retry" type="button"><svg viewBox="0 0 24 24"><path d="M20 9a8 8 0 1 0 0 6M20 4v5h-5"/></svg>Thử lại kết nối</button>
+        <button class="btn" id="gp-first-relogin" type="button"><svg viewBox="0 0 24 24"><path d="M13 4h7v16h-7M3 12h12m-5-5 5 5-5 5"/></svg>Đăng nhập lại</button>
+        <a class="btn" href="./viewer.html"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>Tài khoản nhân viên — Chỉ xem</a>
+      </div>
+    </div>
   </div>
 </div>
 <div id="modal-root"></div>
@@ -892,12 +593,12 @@ var state = {
   subTab: {
     debt: "summary",
     catalog: "products",
-    reports: "profit",
-    imports: "batches"
+    reports: "expenses",
+    imports: "flat"
   },
   costMethod: "wac", // 'wac' or 'latest'
   filters: {
-    salesQ: "", salesStatus: "all", salesMonth: "all", salesCust: "all", salesSort: "dateDesc",
+    dashMonth: "all", salesQ: "", salesStatus: "all", salesMonth: "all", salesCust: "all", salesSort: "dateDesc",
     collQ: "", collMonth: "all", collMethod: "all",
     debtQ: "", debtFilter: "debt", debtArea: "all", ledgerCust: "",
     impQ: "", impMonth: "all", impFilter: "all",
@@ -910,11 +611,12 @@ var state = {
     printCustId: ""
   },
   expandedBatches: {},
-  theme: "dark"
+  theme: "light"
 };
 
 // === SVG ICONS ===
 var ICONS = {
+  trend: '<svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-9M16 6h5v5"/></svg>',
   dashboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>',
   sales: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
   collections: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/><circle cx="16" cy="14.5" r="1.5"/></svg>',
@@ -957,8 +659,8 @@ function fmtNum(n) {
 function fmtShortMoney(n) {
   var v = Number(n) || 0;
   var a = Math.abs(v);
-  if (a >= 1e9) return (v / 1e9).toFixed(2).replace(/\.00$/, "") + " tỷ";
-  if (a >= 1e6) return (v / 1e6).toFixed(1).replace(/\.0$/, "") + " tr";
+  if (a >= 1e9) return (v / 1e9).toLocaleString("vi-VN",{maximumFractionDigits:2}) + " tỷ";
+  if (a >= 1e6) return (v / 1e6).toLocaleString("vi-VN",{maximumFractionDigits:1}) + " tr";
   if (a >= 1e3) return (v / 1e3).toFixed(0) + "k";
   return String(Math.round(v));
 }
@@ -1117,14 +819,18 @@ function toggleTheme() {
   var btn = document.getElementById("theme-btn");
   if (btn) btn.textContent = state.theme === "dark" ? "☀" : "☾";
 }
-function toggleSidebar(open) {
-  document.getElementById("sidebar").classList.toggle("open", open);
-  document.getElementById("sidebar-backdrop").classList.toggle("open", open);
+function showNetwork(){
+  var badge=document.getElementById("network");
+  badge.textContent=navigator.onLine?"Trực tuyến":"Ngoại tuyến";
+  badge.classList.toggle("offline",!navigator.onLine);
 }
+showNetwork();
+window.addEventListener("online",showNetwork);
+window.addEventListener("offline",showNetwork);
 
 // === CORE METRICS ENGINE ===
-function computeMetrics() {
-  var db = state.db;
+function computeMetrics(source) {
+  var db = source || state.db;
   var today = todayStr();
   var prodMap = Object.create(null);
   db.products.forEach(function(p) { prodMap[p.id] = p; });
@@ -1444,7 +1150,7 @@ function goTab(tab, opts) {
   if (opts && opts.printCustId) { state.filters.printCustId = opts.printCustId; state.filters.printType = "statement"; }
   if (opts && opts.invFilter) state.filters.invFilter = opts.invFilter;
   if (opts && opts.salesStatus) state.filters.salesStatus = opts.salesStatus;
-  toggleSidebar(false);
+
   render();
   if(changedTab) window.scrollTo(0,0);
   if (opts && opts.openCreate === "invoice") setTimeout(function() { openInvoiceModal(); }, 20);
@@ -1452,57 +1158,102 @@ function goTab(tab, opts) {
   if (opts && opts.openCreate === "import") setTimeout(function() { openImportModal(); }, 20);
 }
 
-function renderSidebar(M) {
-  var nav = document.getElementById("sidebar-nav");
-  var html = "";
-  NAV_ITEMS.forEach(function(it) {
-    if (it.group) { html += '<div class="nav-group">' + esc(it.group) + '</div>'; return; }
-    var badge = "";
-    if (it.id === "debt" && M.totals.overdueCount > 0) badge = '<span class="nav-badge">' + M.totals.overdueCount + '</span>';
-    else if (it.id === "inventory" && M.totals.negativeStockCount > 0) badge = '<span class="nav-badge">' + M.totals.negativeStockCount + '</span>';
-    else if (it.id === "sales") badge = '<span class="nav-badge neutral">' + state.db.invoices.length + '</span>';
-    html += '<button class="nav-btn' + (state.tab === it.id ? " active" : "") + '" onclick="goTab(\'' + it.id + '\')">' +
-      ICONS[it.id] + '<span>' + esc(it.label) + '</span>' + badge + '</button>';
-  });
-  nav.innerHTML = html;
-  renderMobileGameNav();
-  document.getElementById("brand-short").textContent = state.db.company.shortName || "XT";
-  document.getElementById("brand-sub").textContent = String(state.db.company.name || "").replace(/^CÔNG TY TNHH\s*/i, "") || "Xuân Trường Land";
+var navigation = [
+  ["dashboard","Tổng quan","Tổng quan",["dashboard"]],
+  ["sales","Bán hàng","Bán hàng",["sales"]],
+  ["collections","Thu nợ & Công nợ","Công nợ",["collections","debt"]],
+  ["imports","Kho & Nhập hàng","Kho",["imports","inventory","catalog"]],
+  ["reports","Báo cáo & Cài đặt","Báo cáo",["reports","print","settings"]]
+];
+var navNames = {collections:"Phiếu thu",debt:"Công nợ",imports:"Nhập hàng",inventory:"Tồn kho",catalog:"Sản phẩm & KH",reports:"Báo cáo",print:"In phiếu",settings:"Cài đặt"};
+function monthPicker(M, key) {
+  var months = Object.keys(M.monthlyMap).sort().reverse();
+  var options = optSel("all","Tất cả tháng",state.filters[key]);
+  months.forEach(function(m) { options += optSel(m,"Tháng "+m.slice(5)+"/"+m.slice(0,4),state.filters[key]); });
+  return '<label class="period"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v5m10-5v5M3 11h18M7 15h1m3 0h1m3 0h1"/></svg><select aria-label="Tháng lập hóa đơn" onchange="setFilter(\''+key+'\',this.value)">'+options+'</select></label>';
 }
-
-
-function renderMobileGameNav(){
-  var nav=document.getElementById("mobile-game-nav");if(!nav)return;
-  function item(tab,label,icon){
-    return '<button class="game-nav-item'+(state.tab===tab?' active':'')+'" '+(state.tab===tab?'aria-current="page" ':'')+'data-tab="'+tab+'" onclick="goTab(this.dataset.tab)">'+ICONS[icon]+'<span>'+label+'</span></button>';
-  }
-  var other=["dashboard","sales","debt"].indexOf(state.tab)===-1;
-  nav.innerHTML=item("dashboard","Tổng quan","dashboard")+item("sales","Bán hàng","sales")+
-    '<button class="game-nav-item game-nav-create" onclick="openInvoiceModal()" aria-label="Tạo hóa đơn">'+ICONS.plus+'<span>Tạo HĐ</span></button>'+
-    item("debt","Công nợ","debt")+'<button class="game-nav-item'+(other?' active':'')+'" onclick="toggleSidebar(true)"><span class="nav-dots">•••</span><span>Khác</span></button>';
-}
-
 function renderTopbar(M) {
-  var item = NAV_ITEMS.find(function(x) { return x.id === state.tab; }) || NAV_ITEMS[1];
-  document.getElementById("page-title").textContent = item.title;
-  document.getElementById("page-sub").textContent = item.sub;
-  var act = document.getElementById("topbar-actions");
-  var btns = '';
-  if (state.tab === "dashboard" || state.tab === "sales") {
-    btns += '<button class="btn btn-primary btn-sm" onclick="openInvoiceModal()">' + ICONS.plus + 'Tạo HĐ</button>';
+  var tab=state.tab;
+  var item = NAV_ITEMS.find(function(x){return x.id===tab;});
+  document.getElementById("brand-short").textContent=state.db.company.shortName || "XT";
+  var sections="";
+  document.getElementById("primary-nav").innerHTML=navigation.map(function(g) {
+    var here=g[3].includes(tab);
+    if(here && g[3].length>1) sections='<div class="subtabs">'+g[3].map(function(id){
+      return '<button class="subtab'+(tab===id?' active':'')+'" '+(tab===id?'aria-current="page"':'')+' onclick="goTab(\''+id+'\')">'+navNames[id]+'</button>';
+    }).join("")+'</div>';
+    var count=g[0]==="sales"?'<b>'+M.invRows.filter(function(r){return r.remaining>0;}).length+'</b>':"";
+    return '<button class="nav-link'+(here?' current':'')+'" '+(here?'aria-current="page"':'')+' data-tab="'+g[0]+'" onclick="goTab(this.dataset.tab)">'+ICONS[g[0]]+'<span class="long">'+g[1]+'</span><span class="short">'+g[2]+'</span>'+count+'</button>';
+  }).join("");
+  document.getElementById("page-title").textContent=tab==="dashboard"?"Tổng Quan Kinh Doanh":item.label;
+  document.getElementById("sections").innerHTML=sections || monthPicker(M,tab==="sales"?"salesMonth":"dashMonth");
+  var actions = "";
+  function action(handler,icon,label,primary){
+    return '<button class="btn'+(primary?' btn-primary':'')+'" onclick="'+handler+'">'+ICONS[icon]+label+'</button>';
   }
-  if (state.tab === "dashboard" || state.tab === "collections" || state.tab === "debt") {
-    btns += '<button class="btn btn-blue btn-sm" onclick="openCollectionModal()">' + ICONS.plus + 'Thu Nợ</button>';
-  }
-  if (state.tab === "dashboard" || state.tab === "imports" || state.tab === "inventory") {
-    btns += '<button class="btn btn-sm" onclick="openImportModal()">' + ICONS.plus + 'Nhập Hàng</button>';
-  }
-  if (state.tab === "print") {
-    btns += '<button class="btn btn-primary btn-sm" onclick="window.print()">' + ICONS.print + 'In / Lưu PDF</button>';
-  }
-  act.innerHTML = btns;
+  if(tab==="dashboard" || tab==="debt") actions+=action('openCollectionModal()','collections','Thu nợ nhanh',tab==="debt");
+  if(tab==="sales") actions+=action("exportExcel('sales')","download","Xuất Excel");
+  if(tab==="sales" || tab==="dashboard") actions+=action("openInvoiceModal()","plus","Tạo HĐ mới",true);
+  if(tab==="imports" || tab==="inventory") actions+=action("openImportModal()","plus",tab==="imports"?"Tạo phiếu nhập":"Nhập kho bổ sung",true);
+  if(tab==="print") actions+=action("window.print()","print","In / Lưu PDF",true);
+  if(tab==="collections") actions+='<b class="text-emerald">Tổng thu: '+fmtMoney(M.totals.extraPaid)+'</b>';
+  if(tab==="settings") actions+='<button class="btn" onclick="toggleTheme()"><span id="theme-btn">'+(state.theme==="dark"?"☀":"☾")+'</span> Sáng / tối</button>';
+  if(tab==="reports") actions+=action("openExpenseModal()","plus","Thêm chi phí",true);
+  if(tab==="catalog") actions+=state.subTab.catalog==="customers"?action("openCustomerModal()","plus","Thêm khách hàng",true):action("openProductModal()","plus","Thêm sản phẩm",true);
+  document.getElementById("topbar-actions").innerHTML=actions;
 }
-
+function markTables(){
+  document.querySelectorAll("#view-root .table-wrap table:not(.data-grid)").forEach(function(t){
+    if (!t.tHead || !t.tBodies.length || t.tHead.rows.length!==1) return;
+    var labels=Array.from(t.tHead.rows[0].cells,c=>c.textContent.trim());
+    t.classList.add("data-grid");
+    for (var row of t.tBodies[0].rows) {
+      for(var i=0;i<row.cells.length;i++){
+        var cell=row.cells[i];
+        if(cell.colSpan>1)cell.classList.add("wide");
+        else if(labels[i])cell.dataset.label=labels[i];
+      }
+    }
+  });
+}
+function sectionSummary(M){
+  var t=M.totals, cells=[];
+  if(state.tab==="inventory"){
+    cells=[
+      ["Tổng giá trị tồn",fmtMoney(t.stockValPos),"Chỉ tính mã có tồn dương"],
+      ["Mã âm kho",t.negativeStockCount+" mã","Kiểm tra tồn đầu kỳ",t.negativeStockCount?"red":"emerald"],
+      ["Sắp hết tồn",t.lowStockCount+" mã","Theo mức tối thiểu từng mã","amber"]
+    ];
+  }
+  if(state.tab==="imports"){
+    var qty=0,withoutSupplier=0;
+    state.db.imports.forEach(function(row){
+      qty+=Number(row.qty)||0;
+      if(!row.supplier)withoutSupplier++;
+    });
+    cells=[
+      ["Tổng nhập hàng",fmtMoney(t.totalImport),state.db.imports.length+" dòng nhập · "+fmtNum(qty)+" sản phẩm"],
+      ["Dòng có nhà cung cấp",String(state.db.imports.length-withoutSupplier),withoutSupplier+" dòng chưa ghi nhà cung cấp"],
+      ["Cần bổ sung",t.lowStockCount+" mã hàng",t.negativeStockCount+" mã đang âm kho","amber"]
+    ];
+  }
+  if(state.tab==="reports"){
+    cells=[
+      ["Lợi nhuận gộp",fmtMoney(t.grossProfit),"Các sản phẩm có giá vốn"],
+      ["Chi phí hoạt động",fmtMoney(t.expenses),state.db.expenses.length+" khoản chi","red"],
+      ["Lợi nhuận ròng tạm tính",fmtMoney(t.netProfit),"Sau chi phí hoạt động",t.netProfit<0?"red":"emerald"]
+    ];
+  }
+  if(state.tab==="debt" && state.subTab.debt==="summary"){
+    cells=[
+      ["Còn trong hạn",fmtMoney(t.remainingPos-t.overdue-t.dueSoon7),"Gồm hóa đơn chưa đặt hạn","emerald"],
+      ["Sắp đến hạn (≤ 7 ngày)",fmtMoney(t.dueSoon7),t.dueSoonCount+" hóa đơn","amber"],
+      ["Quá hạn",fmtMoney(t.overdue),t.overdueCount+" hóa đơn","red"],
+      ["Tổng dư nợ",fmtMoney(t.remainingNet),"Đã trừ tiền thu dư"]
+    ];
+  }
+  return cells.length?metricGrid(cells):"";
+}
 // === CHART TOOLTIP HELPERS ===
 function showTip(evt, html) {
   var el = document.getElementById("chart-tooltip");
@@ -1533,84 +1284,104 @@ function render() {
     metricsDb = state.db;
     metricsMethod = state.costMethod;
   }
-  renderSidebar(lastMetrics);
+  document.body.dataset.tab=state.tab;
   renderTopbar(lastMetrics);
-  document.getElementById("view-root").innerHTML = views[state.tab](lastMetrics);
+  document.getElementById("view-root").innerHTML = sectionSummary(lastMetrics)+views[state.tab](lastMetrics);
+  markTables();
 }
 
 // === VIEW 1: DASHBOARD ===
-function viewDashboard(M) {
-  var t = M.totals;
-  var missCount = Object.keys(M.missingCostSps).length;
-  var paidPct = t.revenue > 0 ? Math.round((t.totalPaid / t.revenue) * 1000) / 10 : 0;
-  var overPct = t.revenue > 0 ? Math.round((t.overdue / t.revenue) * 1000) / 10 : 0;
-
-  var html = '<div class="kpi-grid mb-4">' +
-    kpiCard("Tổng Doanh Thu", fmtMoney(t.revenue), t.invCount + " hóa đơn • " + fmtNum(t.qtySold) + " SP xuất", "var(--blue)") +
-    kpiCard("Đã Thu (TT + Thu nợ)", fmtMoney(t.totalPaid), "Trực tiếp: " + fmtMoney(t.directPaid) + "<br>Phiếu thu: " + fmtMoney(t.extraPaid) + " (" + paidPct + "%)", "var(--emerald)") +
-    kpiCard("Còn Nợ Phải Thu (Net)", fmtMoney(t.remainingNet), "Tổng nợ dương: " + fmtMoney(t.remainingPos) + (t.remainingPos !== t.remainingNet ? " (có dư 1.000đ HD18)" : ""), "var(--amber)") +
-    kpiCard("Nợ Quá Hạn", fmtMoney(t.overdue), t.overdueCount + " hóa đơn quá hạn • " + overPct + "% DT<br>Sắp đến hạn 7 ngày: " + fmtMoney(t.dueSoon7), "var(--red)") +
-    kpiCard("Tổng Nhập Hàng", fmtMoney(t.totalImport), state.db.imports.length + " dòng nhập kho", "var(--purple)") +
-    kpiCard("Lợi Nhuận Gộp Thực (" + (state.costMethod === "wac" ? "BQ" : "Gần nhất") + ")", fmtMoney(t.grossProfit), missCount > 0 ? "Loại trừ " + missCount + " SP thiếu giá vốn (" + fmtMoney(M.missingCostRev) + ")" : "Đã tính đủ giá vốn toàn bộ SP", t.grossProfit >= 0 ? "var(--emerald)" : "var(--red)") +
-    kpiCard("Chi Phí HĐKD", fmtMoney(t.expenses), state.db.expenses.length + " khoản chi • LN ròng tạm: " + fmtMoney(t.netProfit), "var(--cyan)") +
-    '</div>';
-
-  html = '<div class="game-hub mb-4"><div class="hub-copy"><span class="hub-kicker">TRUNG TÂM QUẢN LÝ</span><h2>Hoạt động kinh doanh</h2><p>Theo dõi tiến độ và xử lý công việc trong ngày.</p></div><div class="hub-progress"><span>Tiến độ thu tiền</span><strong>'+Math.max(0,Math.min(100,paidPct))+'%</strong><div class="bar-bg"><div class="bar-fill" style="width:'+Math.max(0,Math.min(100,paidPct))+'%"></div></div><small>'+fmtMoney(t.totalPaid)+' đã thu</small></div></div>'+
-    '<div class="game-quick mb-4"><button class="game-quest" onclick="openInvoiceModal()"><span class="quest-icon">'+ICONS.plus+'</span><span><b>Tạo hóa đơn</b><small>Bắt đầu bán hàng</small></span></button><button class="game-quest" onclick="goTab(\'sales\',{salesStatus:\'Quá hạn\'})"><span class="quest-icon quest-amber">'+ICONS.debt+'</span><span><b>'+t.overdueCount+' hóa đơn quá hạn</b><small>Xử lý công nợ</small></span></button><button class="game-quest" onclick="goTab(\'inventory\',{invFilter:\'neg\'})"><span class="quest-icon quest-blue">'+ICONS.inventory+'</span><span><b>'+t.negativeStockCount+' mã âm kho</b><small>Kiểm tra kho hàng</small></span></button></div>'+html;
-
-  // Charts row
-  html += '<div class="grid-dash mb-4">' +
-    '<div class="card">' +
-      '<div class="flex flex-wrap gap-2 mb-3">' +
-        '<div class="card-title">Doanh Thu &amp; Thực Thu Theo Tháng</div>' +
-        '<div class="ml-auto flex gap-3" style="font-size:12px">' +
-          '<span><span style="display:inline-block;width:10px;height:10px;background:var(--blue);border-radius:2px;margin-right:4px"></span>Doanh thu</span>' +
-          '<span><span style="display:inline-block;width:10px;height:10px;background:var(--emerald);border-radius:2px;margin-right:4px"></span>Thực thu</span>' +
-        '</div>' +
-      '</div>' +
-      buildMonthlyBarSVG(M.monthlyMap, defaultReportYear(M)) + undatedReceiptNotice(M) +
-    '</div>' +
-    '<div class="card">' +
-      '<div class="card-title mb-3">Cơ Cấu Thu Hồi Công Nợ</div>' +
-      buildDonutSVG(t.totalPaid, Math.max(0, t.remainingPos - t.overdue), t.overdue) +
-    '</div>' +
-  '</div>';
-
-  // Top customers + Alerts
-  var custArr = Object.keys(M.custStats).map(function(k) { return M.custStats[k]; });
-  var topBuy = custArr.slice().sort(function(a, b) { return b.totalBuy - a.totalBuy; }).slice(0, 6);
-  var topDebt = custArr.filter(function(c) { return c.remaining > 0; }).sort(function(a, b) { return b.remaining - a.remaining; }).slice(0, 6);
-  var maxBuy = topBuy[0] ? Math.max(1, topBuy[0].totalBuy) : 1;
-  var maxDebt = topDebt[0] ? Math.max(1, topDebt[0].remaining) : 1;
-
-  html += '<div class="grid-3">' +
-    '<div class="card">' +
-      '<div class="card-title mb-3">Top Khách Mua Nhiều Nhất</div>' +
-      topBuy.map(function(c) {
-        var pct = Math.round(c.totalBuy / maxBuy * 100);
-        return '<div style="margin-bottom:10px;cursor:pointer" onclick="goTab(\'debt\',{sub:\'ledger\',ledgerCust:' + idArgument(c.id) + '})">' +
-          '<div class="flex" style="font-size:12.5px;margin-bottom:3px"><span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%">' + esc(c.name) + '</span><span class="ml-auto num fw-700 text-blue">' + fmtMoney(c.totalBuy) + '</span></div>' +
-          '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;background:var(--blue)"></div></div></div>';
-      }).join("") +
-    '</div>' +
-    '<div class="card">' +
-      '<div class="card-title mb-3">Top Khách Còn Nợ Cao Nhất</div>' +
-      (topDebt.length ? topDebt.map(function(c) {
-        var pct = Math.round(c.remaining / maxDebt * 100);
-        return '<div style="margin-bottom:10px;cursor:pointer" onclick="goTab(\'debt\',{sub:\'ledger\',ledgerCust:' + idArgument(c.id) + '})">' +
-          '<div class="flex" style="font-size:12.5px;margin-bottom:3px"><span style="font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:65%">' + esc(c.name) + '</span><span class="ml-auto num fw-700 text-red">' + fmtMoney(c.remaining) + '</span></div>' +
-          '<div class="bar-bg"><div class="bar-fill" style="width:' + pct + '%;background:' + (c.overdue > 0 ? "var(--red)" : "var(--amber)") + '"></div></div></div>';
-      }).join("") : '<div class="text-muted">Không có khách nợ.</div>') +
-    '</div>' +
-    '<div class="card">' +
-      '<div class="card-title mb-3">Cảnh Báo &amp; Gợi Ý Xử Lý</div>' +
-      buildAlertsHtml(M) +
-    '</div>' +
-  '</div>';
-
-  return html;
+function metricGrid(cells){
+  return '<div class="metrics count-'+cells.length+'">'+cells.map(function(c){
+    return '<div class="metric"><div>'+esc(c[0])+(c[4]?ICONS[c[4]]:"")+'</div><strong class="'+(c[3]?'text-'+c[3]:'')+'">'+esc(c[1])+'</strong><small>'+esc(c[2])+'</small></div>';
+  }).join("")+'</div>';
 }
-
+function percent(n){return n.toLocaleString("vi-VN",{maximumFractionDigits:1})+"%";}
+function cashChart(M,month){
+  var keys=Object.keys(M.monthlyMap).sort().filter(k=>month==="all"||k<=month);
+  var end=keys[keys.length-1]||todayStr().slice(0,7), months=[], peak=1;
+  for(var i=5;i>=0;i--){
+    var d=new Date(+end.slice(0,4),+end.slice(5)-1-i,1);
+    var key=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+    var v=M.monthlyMap[key]||{collected:0,rev:0};
+    peak=Math.max(peak,v.rev,v.collected);
+    months.push({key:key,name:"T"+(d.getMonth()+1),rev:v.rev,paid:v.collected});
+  }
+  return '<section class="panel chart-panel"><div class="row-head"><h2>Doanh Thu &amp; Thực Thu ('+months[0].name+' – '+months[5].name+')</h2><div class="legend"><i></i>Doanh thu <i class="orange"></i>Thực thu</div></div>'+
+    '<small>Theo ngày phát sinh · Đơn vị triệu đồng</small><div class="columns">'+months.map(function(v){
+      var label=esc(v.key+' · Doanh thu '+fmtMoney(v.rev)+' · Thực thu '+fmtMoney(v.paid));
+      return '<button type="button" aria-label="'+label+'" aria-expanded="false" onclick="focusBar(this)"><span class="bars"><i style="height:'+(v.rev/peak*100)+'%"></i><i class="orange" style="height:'+(v.paid/peak*100)+'%"></i></span><b>'+v.name+'</b>'+
+        '<span class="point">'+v.key+'<br>Doanh thu '+fmtMoney(v.rev)+'<br>Thực thu '+fmtMoney(v.paid)+'</span></button>';
+    }).join("")+'</div>'+undatedReceiptNotice(M)+'</section>';
+}
+function focusBar(button){
+  var was=button.getAttribute("aria-expanded")==="true";
+  button.parentNode.querySelectorAll("button").forEach(el=>el.setAttribute("aria-expanded","false"));
+  button.setAttribute("aria-expanded",String(!was));
+}
+function dueTag(r){
+  if(r.remaining<=0)return '<span class="badge '+(r.total?'b-green':'b-gray')+'">'+esc(r.status)+'</span>';
+  var days=r.daysToDue;
+  var status=days==null?"Chưa đặt hạn":days<0?"Quá hạn "+(-days)+" ngày":days===0?"Đến hạn hôm nay":days<=7?"Còn "+days+" ngày":"Trong hạn";
+  return '<span class="badge '+(days==null?'b-gray':days<0?'b-red':days<=7?'b-amber':'b-green')+'">'+status+'</span>';
+}
+function dashboardList(M,debts){
+  var customers=Object.values(M.custStats).filter(x=>debts?x.remaining>0:x.totalBuy>0);
+  customers.sort((a,b)=>debts?b.overdue-a.overdue||b.remaining-a.remaining:b.totalBuy-a.totalBuy);
+  var title=debts?"Khách Hàng Cần Thu Nợ":"Top Khách Mua Nhiều";
+  var link=debts?"goTab('debt',{sub:'summary'})":"goTab('sales')";
+  return '<section class="rank"><div class="row-head"><h2>'+title+'</h2><button onclick="'+link+'">'+(debts?'Xem tất cả':'Sổ bán hàng')+' →</button></div><div class="panel">'+
+    '<div class="rank-line label"><span>Khách hàng</span>'+(debts?'<span>Trạng thái</span>':'')+'<span>'+(debts?'Còn nợ':'Doanh số')+'</span></div>'+
+    (customers.slice(0,3).map(function(c){
+      var oldest=debts?M.invRows.filter(r=>r.customerId===c.id&&r.remaining>0).sort((a,b)=>(a.daysToDue??Infinity)-(b.daysToDue??Infinity))[0]:null;
+      return '<button class="rank-line" onclick="goTab(\'debt\',{sub:\'ledger\',ledgerCust:this.dataset.id})" data-id="'+esc(c.id)+'"><span>'+esc(c.name)+(debts?'':'<small>'+c.invCount+' đơn hàng</small>')+'</span>'+
+        (oldest?'<span>'+dueTag(oldest)+'</span>':'')+'<b class="'+(debts&&c.overdue?'text-red':'')+'">'+fmtMoney(debts?c.remaining:c.totalBuy)+'</b></button>';
+    }).join("")||'<p class="empty">Chưa có dữ liệu</p>')+'</div></section>';
+}
+function recovery(t,rate){
+  var rows=[["Đã thu",t.totalPaid,"var(--emerald)"],["Đang nợ (chưa quá hạn)",t.remainingPos-t.overdue,"var(--accent)"],["Nợ quá hạn",t.overdue,"var(--red)"]];
+  return '<section class="panel progress-panel"><div class="row-head"><h2>Tiến Độ Thu Hồi</h2><b class="text-emerald">'+rate+'</b></div><div class="stack">'+
+    rows.map(x=>'<i style="background:'+x[2]+';flex:'+Math.max(0,x[1])+'"></i>').join("")+'</div>'+
+    rows.map(x=>'<div class="recovery-line"><i style="background:'+x[2]+'"></i>'+x[0]+'<b>'+fmtMoney(x[1])+'</b></div>').join("")+
+    (t.remainingPos>t.remainingNet?'<small>Thu dư '+fmtMoney(t.remainingPos-t.remainingNet)+' đã trừ khỏi nợ ròng.</small>':'')+'</section>';
+}
+function viewDashboard(all){
+  var key=state.filters.dashMonth,M=all;
+  if(key!=="all") {
+    // Receivables and collections refer to the same invoices. Retain the full purchase history for costing.
+    var invoices=state.db.invoices.filter(x=>(x.date||"").slice(0,7)===key);
+    var ids=new Set(invoices.map(x=>x.id));
+    M=computeMetrics(Object.assign({},state.db,{invoices:invoices,
+      collections:state.db.collections.filter(x=>ids.has(x.invoiceId)),
+      expenses:state.db.expenses.filter(x=>(x.date||"").slice(0,7)===key)}));
+  }
+  var t=M.totals,rate=percent(t.revenue?t.totalPaid/t.revenue*100:0);
+  var alerts=[];
+  if(t.overdueCount)alerts.push('<button onclick="showDueSales()"><span class="badge b-red">'+t.overdueCount+' quá hạn · '+fmtShortMoney(t.overdue)+'</span>Xử lý công nợ →</button>');
+  // Stock alerts link to current inventory, independently of the invoice month.
+  var stock=all.totals;
+  if(stock.negativeStockCount||stock.lowStockCount){
+    var neg=stock.negativeStockCount>0;
+    alerts.push('<button onclick="showStockAlert(\''+(neg?'neg':'low')+'\')"><span class="badge b-amber">'+(neg?stock.negativeStockCount+' mã âm kho':stock.lowStockCount+' mã sắp hết')+'</span>Kiểm kho →</button>');
+  }
+  if(all.importAnomalies.length)alerts.push('<button onclick="showMissingImports()">'+all.importAnomalies.length+' dòng nhập thiếu mã hợp lệ →</button>');
+  if(M.missingCostRev)alerts.push('<button onclick="goTab(\'reports\',{sub:\'profit\'})">Thiếu giá vốn · '+fmtShortMoney(M.missingCostRev)+' →</button>');
+  return (alerts.length?'<div class="alerts panel">'+alerts.join("")+'</div>':"")+
+    (key==="all"?"":'<p class="mb-3 text-muted">Doanh thu và công nợ theo tháng lập hóa đơn. Tiền đã thu gồm cả các lần thanh toán sau đó.</p>')+
+    metricGrid([
+      ["Tổng doanh thu",fmtMoney(t.revenue),t.invCount+" hóa đơn · "+fmtNum(t.qtySold)+" sản phẩm","","trend"],
+      ["Đã thu ("+rate+")",fmtMoney(t.totalPaid),"Trực tiếp "+fmtShortMoney(t.directPaid)+" · Phiếu thu "+fmtShortMoney(t.extraPaid),"emerald","collections"],
+      ["Còn nợ phải thu",fmtMoney(t.remainingNet),"Quá hạn "+fmtMoney(t.overdue),"","debt"],
+      ["Lợi nhuận gộp ("+(state.costMethod==="wac"?"BQ":"gần nhất")+")",fmtMoney(t.grossProfit),"Ròng tạm tính "+fmtShortMoney(t.netProfit),t.grossProfit<0?"red":"","reports"]
+    ])+
+    '<div class="dashboard"><div>'+cashChart(all,key)+dashboardList(M,true)+'</div><div>'+recovery(t,rate)+dashboardList(M,false)+'</div></div>';
+}
+function showDueSales(){
+  Object.assign(state.filters,{salesMonth:state.filters.dashMonth,salesStatus:"Quá hạn",salesQ:"",salesCust:"all"});
+  goTab("sales");
+}
+function showStockAlert(filter){state.filters.invQ="";goTab("inventory",{invFilter:filter});}
+function showMissingImports(){Object.assign(state.filters,{impQ:"",impMonth:"all",impFilter:"anomaly"});goTab("imports");}
 function kpiCard(label, val, sub, color) {
   return '<div class="kpi" style="--kpi-color:' + color + '">' +
     '<div class="kpi-label">' + esc(label) + '</div>' +
@@ -1618,35 +1389,15 @@ function kpiCard(label, val, sub, color) {
     '<div class="kpi-sub">' + sub + '</div></div>';
 }
 
-function buildAlertsHtml(M) {
-  var items = [];
-  if (M.totals.overdueCount > 0) {
-    items.push('<div class="alert-item"><span class="alert-dot" style="background:var(--red)"></span><div><b>' + M.totals.overdueCount + ' hóa đơn quá hạn</b> (' + fmtMoney(M.totals.overdue) + '). <a href="javascript:void(0)" onclick="goTab(\'sales\',{salesStatus:\'Quá hạn\'})">Xem ngay →</a></div></div>');
-  }
-  if (M.totals.dueSoonCount > 0) {
-    items.push('<div class="alert-item"><span class="alert-dot" style="background:var(--amber)"></span><div><b>' + M.totals.dueSoonCount + ' hóa đơn sắp đến hạn (7 ngày tới)</b> (' + fmtMoney(M.totals.dueSoon7) + '). <a href="javascript:void(0)" onclick="goTab(\'debt\',{sub:\'aging\'})">Xem tuổi nợ →</a></div></div>');
-  }
-  if (M.totals.negativeStockCount > 0) {
-    items.push('<div class="alert-item"><span class="alert-dot" style="background:var(--red)"></span><div><b>' + M.totals.negativeStockCount + ' mã đang âm kho</b> (do chưa nhập tồn đầu kỳ hoặc lệch đơn vị Lon/Chai). <a href="javascript:void(0)" onclick="goTab(\'inventory\',{invFilter:\'neg\'})">Kiểm kho →</a></div></div>');
-  }
-  var missKeys = Object.keys(M.missingCostSps);
-  if (missKeys.length > 0) {
-    items.push('<div class="alert-item"><span class="alert-dot" style="background:var(--amber)"></span><div><b>' + missKeys.length + ' SP bán ra thiếu giá vốn</b> (' + esc(missKeys.join(", ")) + '). <a href="javascript:void(0)" onclick="goTab(\'catalog\',{sub:\'products\'})">Cập nhật giá nhập →</a></div></div>');
-  }
-  if (M.importAnomalies.length > 0) {
-    items.push('<div class="alert-item"><span class="alert-dot" style="background:var(--purple)"></span><div><b>' + M.importAnomalies.length + ' dòng nhập chưa chuẩn mã SP</b> (VD: Sai tên SP, BIA TIGER). <a href="javascript:void(0)" onclick="goTab(\'imports\')">Kiểm tra →</a></div></div>');
-  }
-  if (!items.length) items.push('<div class="text-emerald fw-600">Mọi chỉ số đều ổn định!</div>');
-  return items.join("");
-}
 
 function undatedReceiptNotice(M) {
   if (!M.totals.undatedReceipts) return "";
-  return '<div class="mt-2 text-muted">Tổng đã thu gồm <b>' + fmtMoney(M.totals.undatedReceipts) +
-    '</b> chưa ghi ngày, chưa phân vào tháng nào. ' +
+  return '<div class="mt-2 text-muted">Đã thu <b>' + fmtMoney(M.totals.undatedReceipts) +
+    '</b> chưa có ngày, chưa tính vào tháng nào. ' +
     '<button class="btn btn-xs" onclick="showUndatedReceipts()">Xem phiếu thu</button></div>';
 }
 function showUndatedReceipts() {
+  state.fullHistory=true;
   Object.assign(state.filters, {collQ: "", collMethod: "all", collMonth: ""});
   goTab("collections");
 }
@@ -1686,36 +1437,18 @@ function buildMonthlyBarSVG(monthlyMap, year) {
   return '<div class="chart-box">' + svg + '</div>';
 }
 
-function buildDonutSVG(paid, inTerm, overdue) {
-  var total = Math.max(1, paid + inTerm + overdue);
-  var r = 64, cx = 90, cy = 90, C = 2 * Math.PI * r;
-  var p1 = (paid / total) * C, p2 = (inTerm / total) * C, p3 = (overdue / total) * C;
-  var svg = '<svg viewBox="0 0 180 180" style="width:168px;height:168px;flex-shrink:0;display:block;margin:0 auto">' +
-    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--surface-3)" stroke-width="22"/>' +
-    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--emerald)" stroke-width="22" stroke-dasharray="' + p1 + ' ' + C + '" stroke-dashoffset="0" transform="rotate(-90 90 90)"/>' +
-    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--amber)" stroke-width="22" stroke-dasharray="' + p2 + ' ' + C + '" stroke-dashoffset="' + (-p1) + '" transform="rotate(-90 90 90)"/>' +
-    '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--red)" stroke-width="22" stroke-dasharray="' + p3 + ' ' + C + '" stroke-dashoffset="' + (-(p1 + p2)) + '" transform="rotate(-90 90 90)"/>' +
-    '<text x="90" y="86" text-anchor="middle" fill="var(--text)" font-size="18" font-weight="800">' + Math.round(paid / total * 100) + '%</text>' +
-    '<text x="90" y="104" text-anchor="middle" fill="var(--muted)" font-size="11">Đã thu hồi</text>' +
-  '</svg>';
-  function leg(color, lbl, val) {
-    return '<div class="flex" style="font-size:12.5px;margin-bottom:8px"><span style="width:10px;height:10px;border-radius:3px;background:' + color + ';margin-right:8px;flex-shrink:0"></span><span>' + lbl + '</span><span class="ml-auto num fw-700">' + fmtMoney(val) + '</span></div>';
-  }
-  return '<div style="display:flex;flex-direction:column;gap:12px">' + svg +
-    '<div>' + leg("var(--emerald)", "Đã thu", paid) + leg("var(--amber)", "Đang nợ (trong hạn / KHD)", inTerm) + leg("var(--red)", "Nợ quá hạn", overdue) + '</div></div>';
-}
 
 // === VIEW 2: SALES ===
 function viewSales(M) {
   var f = state.filters;
-  var months = Array.from(new Set(state.db.invoices.map(function(i) { return (i.date || "").slice(0, 7); }).filter(Boolean))).sort().reverse();
+
   var qn = norm(f.salesQ);
   var rows = M.invRows.filter(function(r) {
-    if (f.salesStatus !== "all" && r.status !== f.salesStatus) return false;
+    if (f.salesStatus === "outstanding" ? r.remaining <= 0 : f.salesStatus !== "all" && r.status !== f.salesStatus) return false;
     if (f.salesMonth !== "all" && (r.date || "").slice(0, 7) !== f.salesMonth) return false;
     if (f.salesCust !== "all" && r.customerId !== f.salesCust) return false;
     if (qn) {
-      var hay = norm(r.id + " " + r.customerName + " " + r.deliveryNote + " " + (r.raw.items || []).map(function(x) { return x.spId + " " + x.spName; }).join(" "));
+      var hay = norm(r.id + " " + r.customerName + " " + (M.custMap[r.customerId]?.phone||"") + " " + r.deliveryNote + " " + (r.raw.items || []).map(function(x) { return x.spId + " " + x.spName; }).join(" "));
       if (hay.indexOf(qn) === -1) return false;
     }
     return true;
@@ -1733,46 +1466,35 @@ function viewSales(M) {
   rows.forEach(function(r) { sumRev += r.total; sumPaid += r.totalPaid; sumRem += r.remaining; });
 
 
-  var statuses = [["all","Tất cả"],["Đang nợ","Đang nợ"],["Đã thanh toán","Đã thanh toán"],["Quá hạn","Quá hạn"],["HĐ 0đ / Mẫu","HĐ mẫu"]];
-  var html = '<section class="game-sales"><div class="sales-command">' +
-    '<div class="sales-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="Tìm hóa đơn" data-fkey="salesQ" class="input search-input" placeholder="Tìm mã HĐ, khách hàng, sản phẩm…" value="' + esc(f.salesQ) + '" oninput="setFilter(\'salesQ\',this.value)"></div>' +
-    '<div class="sales-pills" role="group" aria-label="Trạng thái">' + statuses.map(function(x) {
-      return '<button class="sales-pill' + (f.salesStatus===x[0]?' active':'') + (x[0]==="Quá hạn"?' overdue':'') + '" aria-pressed="'+(f.salesStatus===x[0])+'" data-filter="'+esc(x[0])+'" onclick="setFilter(\'salesStatus\',this.dataset.filter)">'+esc(x[1])+'</button>';
-    }).join("") + '</div>' +
-    '<div class="sales-tools"><button class="btn btn-sm" onclick="toggleSalesFilters()" aria-expanded="'+Boolean(state.salesAdvanced)+'">Lọc thêm '+(state.salesAdvanced?'−':'+')+'</button><button class="btn btn-sm" onclick="exportExcel(\'sales\')">'+ICONS.download+' Excel</button></div></div>';
-  var filtered=f.salesMonth!=="all"||f.salesCust!=="all"||f.salesSort!=="dateDesc";
-  if(state.salesAdvanced||filtered){
-    html+='<div class="sales-advanced card"><div class="field"><label>Tháng</label><select class="select" onchange="setFilter(\'salesMonth\',this.value)">'+optSel("all","Tất cả tháng",f.salesMonth)+months.map(function(m){return optSel(m,"Tháng "+m.slice(5)+"/"+m.slice(0,4),f.salesMonth);}).join("")+'</select></div>'+
-    '<div class="field"><label>Khách hàng</label><select class="select" onchange="setFilter(\'salesCust\',this.value)">'+optSel("all","Tất cả khách hàng",f.salesCust)+state.db.customers.map(function(c){return optSel(c.id,c.name,f.salesCust);}).join("")+'</select></div>'+
-    '<div class="field"><label>Sắp xếp</label><select class="select" onchange="setFilter(\'salesSort\',this.value)">'+optSel("dateDesc","Mới nhất",f.salesSort)+optSel("dateAsc","Cũ nhất",f.salesSort)+optSel("debtDesc","Nợ cao nhất",f.salesSort)+optSel("valDesc","Giá trị cao nhất",f.salesSort)+'</select></div>'+
-    '<button class="btn btn-sm" onclick="resetSalesFilters()">Bỏ lọc</button></div>';
+  var statuses=[["all","Tất cả"],["outstanding","Còn nợ"],["Quá hạn","Quá hạn"],["Đã thanh toán","Đã trả"]];
+  var html = '<section class="sales-page">'+metricGrid([
+    ["Tổng hóa đơn",rows.length+" hóa đơn",fmtNum(rows.reduce((s,r)=>s+r.qty,0))+" sản phẩm · "+fmtMoney(sumRev)],
+    ["Đã thanh toán",fmtMoney(sumPaid),"Trực tiếp "+fmtMoney(rows.reduce((s,r)=>s+r.paidDirect,0)),"emerald"],
+    ["Còn phải thu",fmtMoney(sumRem),rows.filter(r=>r.remaining>0).length+" hóa đơn đang theo dõi","amber"]
+  ])+'<div class="sales-command">'+
+    '<label class="sales-search"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><input type="search" aria-label="Tìm hóa đơn" data-fkey="salesQ" class="input search-input" placeholder="Tìm mã HĐ, khách hàng, SĐT…" value="'+esc(f.salesQ)+'" oninput="setFilter(\'salesQ\',this.value)"></label>'+
+    '<div class="sales-pills">'+statuses.map(function(x) {
+      return '<button class="chip'+(f.salesStatus===x[0]?' active':'')+'" aria-pressed="'+(f.salesStatus===x[0])+'" data-filter="'+esc(x[0])+'" onclick="setFilter(\'salesStatus\',this.dataset.filter)">'+esc(x[1])+'</button>';
+    }).join("")+'</div><button class="icon-btn" aria-label="Lọc thêm" title="Lọc thêm" onclick="toggleSalesFilters()" aria-expanded="'+Boolean(state.salesAdvanced)+'"><svg viewBox="0 0 24 24"><path d="M3 6h5m4 0h9M3 18h9m4 0h5"/><circle cx="10" cy="6" r="2"/><circle cx="14" cy="18" r="2"/></svg></button></div>';
+  if(state.salesAdvanced||f.salesCust!=="all"||f.salesSort!=="dateDesc"||["HĐ 0đ / Mẫu","Đang nợ"].includes(f.salesStatus)){
+    html+='<div class="sales-advanced card"><div class="field"><label>Trạng thái</label><select class="select" onchange="setFilter(\'salesStatus\',this.value)">'+statuses.concat([["Đang nợ","Đang nợ chưa quá hạn"],["HĐ 0đ / Mẫu","HĐ mẫu"]]).map(x=>optSel(x[0],x[1],f.salesStatus)).join("")+'</select></div>'+
+      '<div class="field"><label>Khách hàng</label><select class="select" onchange="setFilter(\'salesCust\',this.value)">'+optSel("all","Tất cả khách hàng",f.salesCust)+state.db.customers.map(c=>optSel(c.id,c.name,f.salesCust)).join("")+'</select></div>'+
+      '<div class="field"><label>Sắp xếp</label><select class="select" onchange="setFilter(\'salesSort\',this.value)">'+optSel("dateDesc","Mới nhất",f.salesSort)+optSel("dateAsc","Cũ nhất",f.salesSort)+optSel("debtDesc","Nợ cao nhất",f.salesSort)+optSel("valDesc","Giá trị cao nhất",f.salesSort)+'</select></div>'+
+      '<button class="btn" onclick="resetSalesFilters()">Bỏ lọc</button></div>';
   }
-  html+='<div class="sales-hud" aria-label="Tổng hợp hóa đơn đang hiển thị">'+
-    '<div class="hud-stat"><span>Hóa đơn</span><strong>'+rows.length+' <small>/ '+M.invRows.length+'</small></strong></div>'+
-    '<div class="hud-stat"><span>Doanh số</span><strong>'+fmtMoney(sumRev)+'</strong></div>'+
-    '<div class="hud-stat"><span>Đã thu</span><strong class="text-emerald">'+fmtMoney(sumPaid)+'</strong></div>'+
-    '<div class="hud-stat"><span>Còn nợ</span><strong class="text-red">'+fmtMoney(sumRem)+'</strong></div></div>';
-  html+='<div class="sales-list" aria-label="Danh sách hóa đơn">';
-  if(!rows.length)html+='<div class="card sales-empty">Không tìm thấy hóa đơn phù hợp.<br><button class="btn mt-3" onclick="resetSalesFilters()">Xóa bộ lọc</button></div>';
+  if(!rows.length)return html+'<div class="card empty">Không tìm thấy hóa đơn phù hợp. <button class="btn" onclick="resetSalesFilters()">Xóa bộ lọc</button></div></section>';
+  html+='<div class="sales-list panel"><div class="ticket-head"><span>Mã HĐ / Ngày</span><span>Khách hàng</span><span>Tổng tiền</span><span>Đã trả</span><span>Trạng thái</span><span>Thao tác</span></div>';
   rows.forEach(function(r){
-    var bCls=r.status==="Đã thanh toán"?"b-green":r.status==="Quá hạn"?"b-red":r.status==="Đang nợ"?"b-amber":"b-gray";
-    var due=r.dueDate?fmtDate(r.dueDate):"—";
-    var dueExtra="";
-    if(r.remaining>0&&r.daysToDue!==null){
-      if(r.daysToDue<0)dueExtra='<span class="text-red"> · Trễ '+(-r.daysToDue)+' ngày</span>';
-      else if(r.daysToDue===0)dueExtra='<span class="text-amber"> · Hôm nay</span>';
-      else if(r.daysToDue<=7)dueExtra='<span class="text-amber"> · Còn '+r.daysToDue+' ngày</span>';
-    }
     var id=esc(r.id);
-    html+='<article class="sales-ticket '+(r.status==="Quá hạn"?"ticket-overdue":"")+'">'+
-      '<div class="ticket-id"><span class="ticket-icon">'+ICONS.sales+'</span><div><b>'+id+'</b><span>'+fmtDate(r.date)+'</span></div></div>'+
-      '<div class="ticket-customer"><b>'+esc(r.customerName)+'</b><span>Hạn TT: '+due+dueExtra+'</span>'+(r.deliveryNote?'<span class="ticket-note">'+esc(r.deliveryNote)+'</span>':'')+'</div>'+
-      '<div class="ticket-money"><span>Tổng tiền</span><b>'+fmtMoney(r.total)+'</b></div>'+
-      '<div class="ticket-money ticket-debt"><span>Còn nợ</span><b class="'+(r.remaining>0?"text-red":r.remaining<0?"text-purple":"text-emerald")+'">'+fmtMoney(r.remaining)+'</b></div>'+
-      '<div class="ticket-status"><span class="badge '+bCls+'">'+esc(r.status)+'</span></div>'+
+    html+='<article class="sales-ticket">'+
+      '<button class="ticket-id" data-id="'+id+'" onclick="openSalesActions(this.dataset.id)"><span class="mono">'+id+'</span><small>'+fmtDate(r.date)+'</small></button>'+
+      '<div class="ticket-customer">'+esc(r.customerName)+'</div>'+
+      '<div class="ticket-money"><small>Tổng tiền</small><b>'+fmtMoney(r.total)+'</b></div>'+
+      '<div class="ticket-money"><small>Đã trả</small><span class="'+(r.totalPaid?'text-emerald':'')+'">'+fmtMoney(r.totalPaid)+'</span></div>'+
+      '<div class="ticket-status" title="Còn nợ '+fmtMoney(r.remaining)+'">'+dueTag(r)+'</div>'+
       '<div class="ticket-actions">'+
-      (r.remaining>0?'<button class="btn btn-primary ticket-pay" data-id="'+id+'" onclick="openCollectionModal(this.dataset.id)">Thu</button>':'<button class="icon-btn ticket-print" aria-label="In phiếu" title="In phiếu" data-id="'+id+'" onclick="goTab(\'print\',{printInvId:this.dataset.id})">'+ICONS.print+'</button>')+
-      '<button class="icon-btn ticket-more" title="Chi tiết và thao tác" aria-label="Chi tiết và thao tác hóa đơn" data-id="'+id+'" onclick="openSalesActions(this.dataset.id)">•••</button></div></article>';
+      (r.remaining>0?'<button class="ticket-pay" data-id="'+id+'" onclick="openCollectionModal(this.dataset.id)">Thu tiền</button>':'<button data-id="'+id+'" onclick="goTab(\'print\',{printInvId:this.dataset.id})">In phiếu</button>')+
+      '<button class="ticket-more" aria-label="Chi tiết và thao tác hóa đơn" data-id="'+id+'" onclick="openSalesActions(this.dataset.id)">•••</button></div></article>';
   });
   return html+'</div></section>';
 }
@@ -1781,10 +1503,10 @@ function resetSalesFilters(){Object.assign(state.filters,{salesQ:"",salesStatus:
 function openSalesActions(id){
   var M=lastMetrics || computeMetrics(),r=M.invRows.find(function(x){return x.id===id;});if(!r)return;
   var key=esc(id);
-  var body='<div class="card"><div class="card-title">'+esc(r.customerName)+'</div><div class="text-muted mt-2">'+fmtDate(r.date)+' · '+esc(r.status)+'</div><div class="game-detail-grid mt-3">'+
+  var body='<div class="card"><div class="card-title">'+esc(r.customerName)+'</div><div class="text-muted mt-2">'+fmtDate(r.date)+' · '+esc(r.status)+'</div><div class="detail-grid mt-3">'+
     '<div><span>Tổng tiền</span><b>'+fmtMoney(r.total)+'</b></div><div><span>Đã thu</span><b class="text-emerald">'+fmtMoney(r.totalPaid)+'</b></div><div><span>Còn nợ</span><b class="text-red">'+fmtMoney(r.remaining)+'</b></div><div><span>Số lượng / dòng</span><b>'+fmtNum(r.qty)+' / '+r.itemCount+'</b></div><div><span>Hạn thanh toán</span><b>'+fmtDate(r.dueDate)+'</b></div></div>'+
     (r.deliveryNote?'<p class="mt-3 text-muted">'+esc(r.deliveryNote)+'</p>':'')+'</div>'+
-    '<div class="game-action-list mt-3">'+
+    '<div class="action-list mt-3">'+
     (r.remaining>0?'<button class="btn btn-primary" data-id="'+key+'" onclick="closeModal();openCollectionModal(this.dataset.id)">Thu tiền</button>':'')+
     '<button class="btn" data-id="'+key+'" onclick="closeModal();goTab(\'print\',{printInvId:this.dataset.id})">'+ICONS.print+' In phiếu xuất kho</button>'+
     '<button class="btn" data-id="'+key+'" onclick="closeModal();openInvoiceModal(this.dataset.id)">'+ICONS.edit+' Xem / sửa hóa đơn</button>'+
@@ -1793,7 +1515,59 @@ function openSalesActions(id){
 }
 
 // === VIEW 3: COLLECTIONS ===
-function viewCollections(M) {
+// The compact form hands the draft to the original receipt editor for review and saving.
+var quickDraft={};
+function quickCollection(M){
+  var clients=Object.values(M.custStats).filter(c=>c.invCount).sort((a,b)=>b.remaining-a.remaining);
+  var bills=M.invRows.filter(r=>r.customerId===quickDraft.customer).sort((a,b)=>b.remaining-a.remaining);
+  return '<form class="panel entry-payment" oninput="rememberReceipt(this)" onsubmit="reviewReceipt(event)">'+
+    '<h2>Lập phiếu thu mới</h2><label>Khách hàng<select name="customer" class="select" required onchange="chooseCustomer(this)">'+
+    optSel("","Chọn khách hàng",quickDraft.customer)+clients.map(c=>optSel(c.id,c.name+" · "+fmtMoney(c.remaining),quickDraft.customer)).join("")+'</select></label>'+
+    '<label>Hóa đơn<select name="invoice" class="select" required onchange="chooseBill(this)">'+billOptions(bills,quickDraft.invoice)+'</select></label>'+
+    '<div class="form-grid"><label>Số tiền thu (đ)<input name="amount" type="number" inputmode="numeric" class="input" required min="1" placeholder="0" value="'+esc(quickDraft.amount||"")+'"></label>'+
+    '<label>Hình thức<select class="select" name="method">'+["Chuyển khoản","Tiền mặt",""].map(x=>optSel(x,x||"Chưa ghi hình thức",quickDraft.method)).join("")+'</select></label></div>'+
+    '<label>Ghi chú đối chiếu<input name="note" class="input" value="'+esc(quickDraft.note||"")+'" placeholder="Lý do, thông tin thanh toán…"></label>'+
+    '<button class="btn btn-primary">Kiểm tra phiếu thu</button>'+
+    '<button class="btn" type="button" onclick="openCollectionModal()">Mở mẫu đầy đủ</button></form>';
+}
+function billOptions(bills,current){
+  return optSel("","Chọn hóa đơn",current)+bills.map(r=>optSel(r.id,r.id+" · còn "+fmtMoney(r.remaining),current)).join("");
+}
+function rememberReceipt(form){quickDraft=Object.fromEntries(new FormData(form));}
+function chooseCustomer(select){
+  var bills=lastMetrics.invRows.filter(r=>r.customerId===select.value).sort((a,b)=>b.remaining-a.remaining);
+  var inv=select.form.elements.invoice;
+  inv.innerHTML=billOptions(bills,bills.length===1?bills[0].id:"");
+  chooseBill(inv);
+}
+function chooseBill(select){
+  var bill=lastMetrics.invRows.find(r=>r.id===select.value);
+  select.form.elements.amount.value=bill&&bill.remaining>0?bill.remaining:"";
+  rememberReceipt(select.form);
+}
+function reviewReceipt(e){
+  e.preventDefault();
+  rememberReceipt(e.target);
+  var r=lastMetrics.invRows.find(x=>x.id===quickDraft.invoice&&x.customerId===quickDraft.customer);
+  if(!r)return toast("Chọn lại khách hàng và hóa đơn.","err");
+  openCollectionModal(r.id);
+  document.getElementById("pt-amt").value=quickDraft.amount;
+  document.getElementById("pt-method").value=quickDraft.method;
+  document.getElementById("pt-note").value=quickDraft.note;
+  document.getElementById("pt-id").dataset.quick="true";
+}
+function viewCollections(M){
+  var button='<button class="btn btn-sm" onclick="state.fullHistory=true;render();window.scrollTo(0,0)">Lọc &amp; xem tất cả</button>';
+  if(state.fullHistory||state.filters.collMonth!== "all"||state.filters.collQ||state.filters.collMethod!=="all"){
+    return '<div class="row-head mb-3"><h2>Lịch sử phiếu thu</h2><button class="btn btn-sm" onclick="Object.assign(state.filters,{collQ:\'\',collMonth:\'all\',collMethod:\'all\'});state.fullHistory=false;render()">Lập phiếu mới</button></div>'+collectionHistory(M);
+  }
+  var rows=state.db.collections.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||b.id.localeCompare(a.id));
+  return '<div class="receipt-layout">'+quickCollection(M)+'<section><div class="row-head mb-3"><h2>Lịch sử phiếu thu gần đây</h2>'+button+'</div>'+
+    '<div class="panel payment-list"><div class="pay-row label"><span>Mã phiếu</span><span>Khách hàng</span><span>Hình thức</span><span>Số tiền</span></div>'+
+    (rows.slice(0,10).map(c=>'<button type="button" data-id="'+esc(c.id)+'" onclick="openCollectionModal(\'\',this.dataset.id)" class="pay-row"><span class="mono">'+esc(c.id)+'</span><span>'+esc(M.custMap[c.customerId]?.name||c.customerId)+'</span><small>'+esc(c.method||"—")+' · '+(c.date?fmtDate(c.date):"Chưa ghi ngày")+'</small><b class="text-emerald">+'+fmtMoney(c.amount)+'</b></button>').join("")||'<p class="empty">Chưa có phiếu thu</p>')+
+    '</div></section></div>';
+}
+function collectionHistory(M) {
   var f = state.filters;
   var qn = norm(f.collQ);
   var months = Array.from(new Set(state.db.collections.map(function(c) { return (c.date || "").slice(0, 7); }).filter(Boolean))).sort().reverse();
@@ -2187,9 +1961,8 @@ function viewInventory(M) {
   '</div>';
 
   html += '<div class="row-summary">' +
-    '<span>Tổng giá trị tồn (chỉ mã dương): <b class="text-emerald num">' + fmtMoney(M.totals.stockValPos) + '</b></span>' +
-    '<span>Giá trị tồn (Net): <b class="num">' + fmtMoney(M.totals.stockValNet) + '</b></span>' +
-    '<span class="text-muted">Mẹo: Sửa trực tiếp ô <b>Tồn đầu</b> và <b>Tối thiểu</b> trong bảng — hệ thống tự lưu ngay!</span>' +
+    '<span>Giá trị tồn ròng: <b class="num">' + fmtMoney(M.totals.stockValNet) + '</b></span>' +
+    '<span class="text-muted">Thay đổi <b>Tồn đầu</b> và <b>Tối thiểu</b> sẽ tự lưu.</span>' +
   '</div>';
 
   html += '<div class="table-wrap"><table><thead><tr>' +
@@ -2232,10 +2005,7 @@ function viewCatalog(M) {
       '<button class="subtab' + (st === "products" ? " active" : "") + '" onclick="setSubTab(\'catalog\',\'products\')">Sản phẩm (' + state.db.products.length + ')</button>' +
       '<button class="subtab' + (st === "customers" ? " active" : "") + '" onclick="setSubTab(\'catalog\',\'customers\')">Khách hàng (' + state.db.customers.length + ')</button>' +
     '</div>' +
-    (st === "products"
-      ? '<button class="btn btn-primary btn-sm ml-auto" onclick="openProductModal()">' + ICONS.plus + 'Thêm SP</button>'
-      : '<button class="btn btn-primary btn-sm ml-auto" onclick="openCustomerModal()">' + ICONS.plus + 'Thêm KH</button>') +
-  '</div>';
+    '</div>';
   return head + (st === "products" ? renderProducts(M) : renderCustomers(M));
 }
 function renderProducts(M) {
@@ -2326,7 +2096,7 @@ function viewReports(M) {
       '<button class="subtab' + (st === "monthly" ? " active" : "") + '" onclick="setSubTab(\'reports\',\'monthly\')">Doanh thu theo tháng</button>' +
       '<button class="subtab' + (st === "expenses" ? " active" : "") + '" onclick="setSubTab(\'reports\',\'expenses\')">Chi phí HĐKD (' + state.db.expenses.length + ')</button>' +
     '</div>' +
-    (st !== "expenses" ? '<select class="select ml-auto" onchange="setCostMethod(this.value)"><option value="wac"' + (state.costMethod === "wac" ? " selected" : "") + '>Giá vốn: Bình quân gia quyền</option><option value="latest"' + (state.costMethod === "latest" ? " selected" : "") + '>Giá vốn: Lần nhập gần nhất</option></select>' : '<button class="btn btn-primary btn-sm ml-auto" onclick="openExpenseModal()">' + ICONS.plus + 'Thêm chi phí</button>') +
+    (st !== "expenses" ? '<select class="select ml-auto" onchange="setCostMethod(this.value)"><option value="wac"' + (state.costMethod === "wac" ? " selected" : "") + '>Giá vốn: Bình quân gia quyền</option><option value="latest"' + (state.costMethod === "latest" ? " selected" : "") + '>Giá vốn: Lần nhập gần nhất</option></select>' : "") +
   '</div>';
   if (st === "monthly") return head + renderMonthlyReport(M);
   if (st === "expenses") return head + renderExpenses(M);
@@ -2509,7 +2279,6 @@ function viewPrint(M) {
     '<label class="flex gap-2" style="font-size:12.5px;cursor:pointer"><input type="checkbox"' + (f.printShowDebt ? " checked" : "") + ' onchange="setFilter(\'printShowDebt\',this.checked)"> Tổng nợ KH</label>' +
     '<label class="flex gap-2" style="font-size:12.5px;cursor:pointer"><input type="checkbox"' + (f.printShowWords ? " checked" : "") + ' onchange="setFilter(\'printShowWords\',this.checked)"> Đọc số thành chữ</label>' +
     (f.printType === "invoice" ? '<button class="btn btn-sm" onclick="openPrintInvoiceEditor()">Chỉnh sửa phiếu</button>' : '') +
-    '<button class="btn btn-primary btn-sm ml-auto" onclick="window.print()">' + ICONS.print + 'In / Lưu PDF</button>' +
   '</div></div>';
 
   var co = state.db.company;
@@ -2588,8 +2357,7 @@ function viewPrint(M) {
 // === VIEW 10: SETTINGS & BACKUP ===
 function viewSettings(M) {
   var co = state.db.company;
-  var html = '<div class="grid-2">' +
-    '<div class="card">' +
+  var company = '<div class="card">' +
       '<div class="card-title mb-3">Thông Tin Công Ty (dùng cho Phiếu In &amp; QR)</div>' +
       '<div class="form-grid">' +
         '<div class="field col-span-2"><label>Tên công ty</label><input class="input" id="co-name" value="' + esc(co.name) + '"></div>' +
@@ -2605,25 +2373,26 @@ function viewSettings(M) {
         '<div class="field"><label>Người lập phiếu mặc định</label><input class="input" id="co-creator" value="' + esc(co.defaultCreator || "") + '"></div>' +
       '</div>' +
       '<button class="btn btn-primary mt-4" onclick="saveCompany()">Lưu thông tin công ty</button>' +
-    '</div>' +
-    '<div class="flex" style="flex-direction:column;align-items:stretch;gap:14px">' +
-      '<div class="card">' +
-        '<div class="card-title mb-3">Phân quyền nhân viên Android</div>' +
+    '</div>';
+  var permissions = '<div class="card">' +
+        '<div class="card-title mb-3">Phân quyền nhân viên</div>' +
         '<p class="text-muted mb-3">Tạo tài khoản nhân viên tại Supabase, sau đó cấp quyền chỉ xem bằng UID. Không dùng tài khoản Admin trên điện thoại nhân viên.</p>' +
         '<div class="flex gap-2 flex-wrap"><a class="btn btn-primary" href="./viewer.html?manage=1">Quản lý quyền nhân viên</a><a class="btn" href="./viewer.html">Mở app chỉ xem</a></div>' +
-      '</div><div class="card">' +
-        '<div class="card-title mb-3">Đồng bộ máy tính &amp; iPhone</div>' +
+      '</div>';
+  var sync = '<div class="card">' +
+        '<div class="card-title mb-3">Đồng bộ Supabase Cloud</div>' +
         '<p class="text-muted mb-3" id="gp-sync-status">Chưa cấu hình đồng bộ</p>' +
         '<div class="flex gap-2 flex-wrap"><button class="btn btn-primary" onclick="if(window.gpSync)gpSync.open();else toast(\'Đồng bộ chưa tải được\',\'err\')">Thiết lập / Đăng nhập</button><button class="btn" onclick="if(window.gpSync)gpSync.now()">Đồng bộ ngay</button><button class="btn" onclick="if(window.gpSync)gpSync.review()">Đối chiếu thay đổi</button><button class="btn" onclick="if(window.gpSync)gpSync.exportReview()">Tải bản đối chiếu gần nhất</button></div>' +
-      '</div><div class="card">' +
-        '<div class="card-title mb-3">Sao Lưu &amp; Khôi Phục (JSON)</div>' +
-        '<p class="text-muted mb-3" style="font-size:12.5px">Dữ liệu được lưu tự động trên máy này (<code>localStorage</code>), và đồng bộ cloud nếu đã kết nối. Trước khi đổi máy, gỡ ứng dụng hoặc xóa bộ nhớ trình duyệt, hãy chờ <b>Đã đồng bộ</b> và tải bản sao lưu JSON. Dữ liệu chờ gửi chỉ có trên thiết bị này.</p>' +
+      '</div>';
+  var backup = '<div class="card">' +
+        '<div class="card-title mb-3">Tài khoản &amp; Sao lưu cục bộ</div>' +
+        '<p class="text-muted mb-3" style="font-size:12.5px">Trước khi đổi máy hoặc gỡ ứng dụng, hãy chờ <b>Đã đồng bộ</b> và tải bản sao lưu JSON. Dữ liệu chờ gửi chỉ có trên thiết bị này.</p>' +
         '<div class="flex gap-2 flex-wrap">' +
-          '<button class="btn btn-blue" onclick="exportJSON()">' + ICONS.download + 'Tải Backup JSON</button>' +
+          '<button class="btn btn-blue" onclick="exportJSON()">' + ICONS.download + 'Tải bản sao JSON</button>' +
           '<label class="btn" style="cursor:pointer">Khôi phục từ JSON<input type="file" accept=".json" style="display:none" onchange="importJSONFile(this)"></label>' +
         '</div>' +
-      '</div>' +
-      '<div class="card">' +
+      '</div>';
+  var exports = '<div class="card">' +
         '<div class="card-title mb-3">Xuất Excel (.xlsx) — báo cáo có định dạng</div>' +
         '<div class="flex gap-2 flex-wrap">' +
           '<button class="btn btn-sm" onclick="exportExcel(\'sales\')">Sổ bán hàng</button>' +
@@ -2637,13 +2406,11 @@ function viewSettings(M) {
         '</div>' +
       '</div>' +
       '<div class="card" style="border-color:rgba(239,68,68,0.35)">' +
-        '<div class="card-title mb-2 text-red">Khôi Phục Dữ Liệu Gốc (Excel Seed)</div>' +
+        '<div class="card-title mb-2 text-red">Khôi phục dữ liệu gốc</div>' +
         '<p class="text-muted mb-3" style="font-size:12.5px">Chỉ quản trị viên đã đăng nhập có thể tải lại dữ liệu Excel gốc từ Supabase. Thao tác sẽ ghi đè dữ liệu hiện tại.</p>' +
-        '<button class="btn btn-danger btn-sm" onclick="resetToSeed()">Reset về dữ liệu Excel gốc</button>' +
-      '</div>' +
-    '</div>' +
-  '</div>';
-  return html;
+        '<button class="btn btn-danger btn-sm" onclick="resetToSeed()">Khôi phục từ Excel gốc</button>' +
+      '</div>';
+  return '<div class="grid-2 settings-grid">'+sync+backup+company+'<div class="admin-cards">'+permissions+exports+'</div></div>';
 }
 function saveCompany() {
   state.db.company = {
@@ -2676,6 +2443,8 @@ function refreshSearch(input) {
   while (fresh.nextSibling) fragment.appendChild(fresh.nextSibling);
   while (anchor.nextSibling) anchor.nextSibling.remove();
   anchor.after(fragment);
+  if(state.tab==="sales") anchor.previousElementSibling.replaceWith(fresh.previousElementSibling);
+  markTables();
 }
 function setFilter(key, val) {
   state.filters[key] = val;
@@ -2948,6 +2717,7 @@ function saveCollection(isEdit) {
     state.db.collections.push(obj);
   }
   if (!saveDB()) return;
+  if(document.getElementById("pt-id").dataset.quick) quickDraft={};
   closeModal(); render();
   toast((isEdit ? "Đã cập nhật " : "Đã ghi nhận thu nợ ") + id + " (" + fmtMoney(amt) + ")!");
 }
@@ -3407,7 +3177,7 @@ async function resetToSeed() {
 
 // === BOOT ===
 document.addEventListener("keydown", function(e) {
-  if (e.key === "Escape") { closeModal(); toggleSidebar(false); }
+  if (e.key === "Escape") { closeModal(); }
 });
 (function init() {
   loadTheme();
@@ -3416,7 +3186,7 @@ document.addEventListener("keydown", function(e) {
 })();
 </script>
 <script src="./vendor/supabase-2.49.4/supabase.js"></script>
-<script src="./sync.js?v=9" onerror="document.getElementById('gp-first-run').classList.remove('hidden');document.getElementById('gp-first-status').textContent='Không tải được mã đồng bộ. Mở lại khi có Internet.';document.getElementById('gp-first-submit').disabled=true;document.getElementById('gp-first-retry').onclick=function(){location.reload()};"></script>
+<script src="./sync.js?v=10" onerror="document.getElementById('gp-first-run').classList.remove('hidden');document.getElementById('gp-first-status').textContent='Không tải được mã đồng bộ. Mở lại khi có Internet.';document.getElementById('gp-first-submit').disabled=true;document.getElementById('gp-first-retry').onclick=function(){location.reload()};"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function() {

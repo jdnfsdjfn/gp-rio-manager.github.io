@@ -1,30 +1,39 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#101a2d"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./viewer.webmanifest?v=5"><link rel="apple-touch-icon" href="./xt-v4-192.png"><title>GP &amp; RIO — Nhân viên</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#0b1221;color:#eef4fc;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}header{position:sticky;top:0;z-index:5;background:#101a2d;border-bottom:1px solid #29384a;padding:14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:11px;flex-wrap:wrap}header img{width:44px;height:44px;border-radius:12px}header strong{font-size:17px}header small{display:block;color:#a1b1c8}main{max-width:1000px;margin:auto;padding:18px 14px 100px}button,input,select{font:inherit}button,a.button{border:1px solid #354359;background:#223248;color:#edf4ff;padding:10px 13px;border-radius:11px;font-weight:650;cursor:pointer;text-decoration:none;display:inline-block}button.primary{background:#6ae6a6;color:#09291e;border-color:#6ae6a6}button:disabled{opacity:.5;cursor:not-allowed}input,select{background:#0b1221;color:#f2f5fb;border:1px solid #38475c;border-radius:10px;padding:12px;width:100%;font-size:16px}label{display:block;color:#b7c5d7;font-size:12px;margin:12px 0 4px}h1,h2,h3,p{margin:0}h1{font-size:22px}h2{font-size:18px;margin:14px 0}h3{font-size:15px}small,.muted{color:#a1b1c8}.card{border:1px solid #29394d;background:#182538;border-radius:15px;padding:15px;margin:9px 0}.login{max-width:430px;margin:8vh auto}.badge{font-size:11px;font-weight:750;color:#6ae6a6;background:#164035;padding:5px 9px;border-radius:999px;white-space:nowrap}.status{font-size:11px;color:#a1b1c8;margin:7px 0 12px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.grid>.card{margin:0}.amount{font-size:19px;font-weight:800;overflow-wrap:anywhere;color:#eef4fc}.green{color:#6ae6a6}.red{color:#ff8a99}.amber{color:#f9ce78}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.wrap{flex-wrap:wrap}.card b{overflow-wrap:anywhere}.ticket{display:grid;gap:8px}.ticket small{display:block}.ticket .badge{color:#ffd583;background:#443821}.ticket .badge.paid{color:#6ae6a6;background:#164035}.ticket .badge.late{color:#ff9da9;background:#482731}.item{padding:9px 0;border-top:1px solid #314154}.search{margin:12px 0}.tabs{position:fixed;bottom:0;left:0;right:0;background:#101a2d;border-top:1px solid #29384a;padding:8px 5px calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:10}.tabs button{font-size:11px;padding:10px 3px;border:0;background:transparent;color:#b7c5d7}.tabs button.active{color:#6ae6a6;background:#164035}.hide{display:none!important}.error{color:#ff9da9}.admin-controls{margin-top:12px}.list{display:grid;gap:4px}.list>.card{margin:0}.empty{text-align:center;padding:22px;color:#a1b1c8}.section-head{margin-bottom:12px}.header-actions{margin-left:auto}.detail{display:none}.detail.open{display:block}.danger{color:#ff9da9} @media(min-width:700px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.tabs{max-width:700px;margin:auto;border-radius:16px 16px 0 0}.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-header {padding-top:max(12px,env(safe-area-inset-top));padding-right:max(14px,env(safe-area-inset-right))}
-main {padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
-.list,.list .ticket {grid-template-columns:minmax(0,1fr)}
-.card {min-width:0;overflow-wrap:anywhere}
-.list>.card {content-visibility:auto;contain-intrinsic-size:auto 156px}
-.tabs button {min-height:44px}
-@media(min-width:700px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){
- header{padding: max(10px,env(safe-area-inset-top)) 12px 10px;gap:7px}
- header img{width:36px;height:36px}header strong{font-size:15px}header small{font-size:11px}
- header .badge{font-size:10px;padding:4px 6px}
- #logout{font-size:12px;padding:8px 9px;min-height:40px}
- .header-actions:has(#logout.hide){display:none}
- .amount{font-size:16px}
- .grid>.card{padding:12px}
-}
-@media(max-width:365px){header small{display:none}header img{width:30px;height:30px}header strong{font-size:13px}}
-@media(max-height:500px){header{position:static}}
-</style></head><body>
-<header><img src="./xt-v4-192.png" alt=""><div><strong>GP &amp; RIO</strong><small>Xuân Trường Lubricant</small></div><span class="badge">CHỈ XEM</span><div class="header-actions"><button id="logout" class="hide">Đăng xuất</button></div></header>
-<main><section id="login" class="card login"><h1>Đăng nhập nhân viên</h1><p class="muted">Sử dụng tài khoản được quản trị viên cấp quyền.</p><form id="login-form"><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Mật khẩu</label><input id="password" type="password" autocomplete="current-password" required><button class="primary" style="margin-top:14px;width:100%" type="submit" id="sign-in">Đăng nhập</button></form><p id="login-msg" class="error" style="margin-top:10px"></p><p style="margin-top:12px"><a class="button" href="./">Về app Admin (máy tính / iPhone)</a></p></section>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#003441"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="manifest" href="./viewer.webmanifest?v=10"><link rel="apple-touch-icon" href="./xt-v4-192.png"><title>GP &amp; RIO — Nhân viên</title>
+<link rel="stylesheet" href="./interface.css?v=10"></head>
+<body class="staff">
+<header class="mast"><div class="mast-inner">
+  <div class="logo"><span class="mark">XT</span><span>GP &amp; RIO<small>Xuân Trường</small></span></div>
+  <nav id="tabs" class="tabs hide" aria-label="Điều hướng"></nav>
+  <div class="header-actions"><span class="tag">Chỉ xem</span><button id="logout" class="hide">Đăng xuất</button></div>
+</div></header>
+<main>
+<section id="login" class="entry">
+  <aside class="splash">
+  <div class="logo"><span class="mark">XT</span><span>GP &amp; RIO Manager<small>Xuân Trường Lubricant</small></span></div>
+  <div class="intro">
+    <h1>Quản lý bán hàng, <br>công nợ &amp; tồn kho <br>dầu nhớt tập trung</h1>
+    <p>Xem hóa đơn, công nợ và tồn kho trên máy tính và điện thoại.</p>
+    <div class="features">
+      <div><svg viewBox="0 0 24 24"><path d="M6 18a4 4 0 0 1-1-8 7 7 0 0 1 14 1 3.5 3.5 0 0 1 0 7H6Zm3-6 3 3 4-5"/></svg> Theo dõi số liệu mới nhất khi có mạng</div>
+      <div><svg viewBox="0 0 24 24"><path d="M5 21V3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2Zm4-12h6m-6 5h5"/></svg> Tra cứu khách hàng và chi tiết hóa đơn</div>
+    </div>
+  </div>
+  <footer>© Xuân Trường Lubricant <span>GP &amp; RIO</span></footer>
+</aside>
+  <div class="entry-body"><div class="entry-card">
+    <div class="entry-head"><h2>Đăng nhập nhân viên</h2><span class="tag">Chỉ xem</span></div>
+    <p>Dùng tài khoản được cấp để xem hóa đơn, công nợ và tồn kho.</p>
+    <form id="login-form">
+      <label>Email nhân viên<input id="email" type="email" autocomplete="username" autocapitalize="none" placeholder="Nhập địa chỉ email" required></label>
+      <label>Mật khẩu<input id="password" type="password" placeholder="••••••••" autocomplete="current-password" required></label>
+      <button class="primary" type="submit" id="sign-in">Đăng nhập</button>
+    </form>
+    <p id="login-msg" role="status"></p>
+    <div class="entry-actions"><a class="button" href="./">← Đăng nhập quản trị</a></div>
+  </div></div>
+</section>
 <section id="app" class="hide"><div class="row wrap"><h1 id="heading">Tổng quan</h1><button id="refresh">Làm mới</button></div><p class="status" id="status" role="status"></p><div id="admin" class="hide card"><h2>Quản lý quyền nhân viên</h2><p class="muted">Tạo người dùng tại Supabase Authentication → Users rồi sao chép UID. Chỉ Admin có quyền cấp hoặc thu hồi.</p><form id="grant-form"><label for="viewer-uid">UID tài khoản nhân viên</label><input id="viewer-uid" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" required><label for="viewer-label">Tên nhân viên</label><input id="viewer-label" maxlength="120" placeholder="Tên hiển thị"><button class="primary" style="margin-top:10px" type="submit">Cấp quyền chỉ xem</button></form><p class="status" id="admin-status"></p><div id="members"></div></div><div id="content"></div></section></main>
-<nav id="tabs" class="tabs hide" aria-label="Điều hướng"></nav>
 <script src="./vendor/supabase-2.49.4/supabase.js"></script>
 <script>
 "use strict";
@@ -61,16 +70,23 @@ function drawList(){
  clearTimeout(searchTimer);
  searchTerm=normalized(query.trim());
  let m=model,body="";
- if(active==="home"){body='<div class="grid">'+stat("Doanh thu",money(m.totals.revenue))+stat("Đã thu",money(m.totals.received),"green")+stat("Còn nợ (net)",money(m.totals.revenue-m.totals.received),"red")+stat("Nợ quá hạn",money(m.totals.late),"amber")+stat("Hóa đơn",m.invoices.length)+stat("Khách hàng",m.customers.length)+stat("Sản phẩm",m.stock.length)+stat("Mã âm kho",m.stock.filter(x=>x.remaining<0).length,"amber")+'</div><h2>Hóa đơn gần đây</h2>'+list(m.invoices.slice(0,5).map(invoiceCard));}
- if(active==="sales")body=list(m.invoices.filter(x=>matches(x.id,x.name,x.status,x.items.map(i=>i.spName).join(" "))).map(invoiceCard));
+ if(active==="home"){body='<div class="grid">'+stat("Doanh thu",money(m.totals.revenue))+stat("Đã thu",money(m.totals.received),"green")+stat("Còn nợ (net)",money(m.totals.revenue-m.totals.received),"red")+stat("Nợ quá hạn",money(m.totals.late),"amber")+stat("Hóa đơn",m.invoices.length)+stat("Khách hàng",m.customers.length)+stat("Sản phẩm",m.stock.length)+stat("Mã âm kho",m.stock.filter(x=>x.remaining<0).length,"amber")+'</div><h2>Hóa đơn gần đây</h2>'+list(m.invoices.slice().reverse().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,5).map(invoiceCard));}
+ if(active==="sales")body=list(m.invoices.slice().reverse().sort((a,b)=>(b.date||"").localeCompare(a.date||"")).filter(x=>matches(x.id,x.name,x.status,x.items.map(i=>i.spName).join(" "))).map(invoiceCard));
  if(active==="customers")body=list(m.customers.filter(x=>matches(x.id,x.name,x.area,x.phone)).map(x=>'<article class="card"><small>'+e(x.id)+' · '+e(x.area||"")+'</small><h3>'+e(x.name)+'</h3><p>'+e(x.phone||"Chưa có số điện thoại")+'</p><small>'+e(x.address||"")+'</small></article>'));
  if(active==="debt")body=list(m.debt.filter(x=>matches(x.id,x.name)&&x.remaining!==0).sort((a,b)=>b.remaining-a.remaining).map(x=>'<article class="card"><h3>'+e(x.name)+'</h3><small>'+e(x.id)+'</small><div class="row wrap"><div><small>Còn nợ</small><div class="amount red">'+money(x.remaining)+'</div></div><div><small>Quá hạn</small><b class="amber">'+money(x.late)+'</b></div></div></article>'));
  if(active==="stock")body=list(m.stock.filter(x=>matches(x.id,x.name,x.status)).map(x=>'<article class="card"><small>'+e(x.id)+'</small><h3>'+e(x.name)+'</h3><div class="row wrap"><div><small>Tồn kho</small><div class="amount '+(x.remaining<0?"red":"green")+'">'+qty(x.remaining)+' '+e(x.unit)+'</div></div><span class="badge">'+e(x.status)+'</span></div><small>Nhập '+qty(x.incoming)+' · Xuất '+qty(x.out)+'</small></article>'));
  $("results").innerHTML=body;
 }
+const navPaths={
+ home:"M3 3h7v7H3ZM14 3h7v4h-7ZM3 14h7v7H3ZM14 11h7v10h-7Z",
+ sales:"M5 3h14v18l-4-2-3 2-3-2-4 2ZM9 8h6M9 13h6",
+ customers:"M3 21v-2a6 5 0 0 1 12 0v2M9 4a4 4 0 1 0 .01 0M17 6a3 3 0 0 1 0 6m1 3q4 1 3 6",
+ debt:"M3 5h18v14H3ZM12 9a3 3 0 1 0 .01 0M6 12h.5M18 12h-.5",
+ stock:"M2 9l10-6 10 6v12H2ZM7 21V11h10v10M7 16h10"
+};
 function render(){
  $("heading").textContent=tabs.find(x=>x[0]===active)[1];
- $("tabs").innerHTML=tabs.map(x=>'<button data-tab="'+x[0]+'" class="'+(active===x[0]?"active":"")+'">'+x[1]+'</button>').join("");
+ $("tabs").innerHTML=tabs.map(x=>'<button data-tab="'+x[0]+'" class="nav-link '+(active===x[0]?"active":"")+'" '+(active===x[0]?'aria-current="page"':'')+'><svg viewBox="0 0 24 24"><path d="'+navPaths[x[0]]+'"/></svg><span>'+x[1]+'</span>'+'</button>').join("");
  $("content").innerHTML=(active!=="home"?'<input id="search" class="search" type="search" placeholder="Tìm kiếm…" aria-label="Tìm kiếm" value="'+e(query)+'">':'')+'<div id="results"></div>';
  $("search")?.addEventListener("input",ev=>{query=ev.target.value;clearTimeout(searchTimer);searchTimer=setTimeout(drawList,120);});
  drawList();

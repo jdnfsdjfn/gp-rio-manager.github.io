@@ -6,8 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0a1020",
-  "theme_color": "#101a2d",
+  "background_color": "#f8f9ff",
+  "theme_color": "#003441",
   "icons": [
     {
       "src": "./xt-v4-192.png",

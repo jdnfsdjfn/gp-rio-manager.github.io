@@ -12,6 +12,8 @@ const types = {
   ".js": "application/javascript",
   ".webmanifest": "application/manifest+json",
   ".png": "image/png",
+  ".css": "text/css",
+  ".woff2": "font/woff2",
 };
 let api,
   networkDown = false;
@@ -305,6 +307,12 @@ async function run(engine, executablePath) {
       if (engine === chromium) await a.context().setOffline(true);
       await a.reload();
       assert.equal(await a.evaluate(() => !!window.supabase && !!window.gpSync), true);
+      assert.ok(await a.evaluate(async () => {
+        const nav = document.getElementById("primary-nav");
+        await document.fonts.ready;
+        return !!getComputedStyle(nav).getPropertyValue("--primary") &&
+          Array.from(document.fonts).some((f) => f.family === "Instrument" && f.status === "loaded");
+      }));
       assert.equal(await save(a, "offline"), true);
       await a.waitForFunction(() => navigator.serviceWorker.controller !== null);
       assert.ok(await a.evaluate(async () => !!(await caches.match(location.href))));

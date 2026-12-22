@@ -87,12 +87,44 @@ async function main() {
         const url = new URL(route.request().url());
         if (url.origin !== "http://localhost") return route.abort();
         const file = url.pathname.slice(1);
-        if (/^(index\.html|viewer\.html|sync\.js|vendor\/[^/]+\/supabase\.js|[\w.-]+\.png)$/.test(file))
+        if (/^(index\.html|viewer\.html|interface\.css|fonts\/[\w-]+\.woff2|sync\.js|vendor\/[^/]+\/supabase\.js|[\w.-]+\.png)$/.test(file))
           return route.fulfill({ path: file });
         return route.abort();
       });
       await p.addInitScript((data) => localStorage.setItem("xt_gp_rio_manager_v3", JSON.stringify(data)), seed);
       await p.goto("http://localhost/index.html");
+      await p.evaluate(() => document.fonts.ready.then(() => true));
+      const nav = p.locator("#primary-nav [data-tab]");
+      assert.equal(await nav.count(), 5);
+      await p.locator("#sections .period select").selectOption("2026-12");
+      assert.match(await p.locator(".metric small").first().innerText(), /^67 hóa đơn/);
+      await p.locator(".columns button").last().click();
+      assert.equal(await p.locator(".columns button").last().getAttribute("aria-expanded"), "true");
+      await p.locator("#sections .period select").selectOption("all");
+      await p.locator('[data-tab="imports"].nav-link').click();
+      await p.locator("#sections .subtab").nth(1).click();
+      assert.equal(await p.evaluate(() => state.tab), "inventory");
+      await p.locator("#sections .subtab").nth(2).click();
+      assert.equal(await p.evaluate(() => state.tab), "catalog");
+      await p.locator('[data-tab="collections"].nav-link').click();
+      const form = p.locator("form.entry-payment");
+      await form.locator("[name=customer]").selectOption(seed.invoices[0].customerId);
+      await form.locator("[name=invoice]").selectOption(seed.invoices[0].id);
+      await form.locator("[name=amount]").fill("123000");
+      await form.locator("[name=method]").selectOption("Tiền mặt");
+      await form.locator("[name=note]").fill("Thu một phần");
+      await form.locator(".btn-primary").click();
+      assert.equal(await p.locator("#pt-inv").inputValue(), seed.invoices[0].id);
+      assert.equal(await p.locator("#pt-amt").inputValue(), "123000");
+      assert.equal(await p.locator("#pt-method").inputValue(), "Tiền mặt");
+      assert.equal(await p.locator("#pt-note").inputValue(), "Thu một phần");
+      assert.equal(await p.evaluate(() => state.db.collections.length), seed.collections.length);
+      await p.evaluate(() => {
+        closeModal();
+        quickDraft = {};
+        goTab("dashboard");
+      });
+      console.log(device, "PASS navigation, monthly dashboard and review before recording a payment");
       const result = await p.evaluate(() => {
         const issues = [];
         state.filters.printShowQR = false;
@@ -110,11 +142,17 @@ async function main() {
           for (const sub of {
             debt: ["aging", "ledger"],
             catalog: ["customers"],
-            imports: ["flat"],
-            reports: ["monthly", "expenses"],
+            imports: ["batches", "flat"],
+            reports: ["profit", "monthly", "expenses"],
           }[id] || []) {
             setSubTab(id, sub);
             check(id + "-" + sub);
+          }
+          if (id === "collections") {
+            state.fullHistory = true;
+            render();
+            check("full-history");
+            state.fullHistory = false;
           }
           if (id === "print") {
             setFilter("printType", "statement");
