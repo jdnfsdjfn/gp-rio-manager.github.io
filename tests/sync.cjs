@@ -70,6 +70,7 @@ async function run(engine, executablePath) {
     missing = false;
   let allowed = true,
     viewerReads = 0;
+  const historyRows = [{ backup_day:"2026-01-01", kind:"initial", revision:1, created_at:"2026-01-01T12:00:00Z" }];
   const errors = [];
   const log = (message) => console.log(engine.name(), message);
   const status = (p) => p.locator("#gp-cloud-indicator").textContent();
@@ -77,6 +78,7 @@ async function run(engine, executablePath) {
   const save = (p, id) =>
     p.evaluate((id) => {
       state.db.expenses.push({ id, amount: 100, date: "2026-01-01" });
+      if (!validDB(state.db)) throw Error("Invalid test expense " + id + " / " + JSON.stringify(state.db.expenses));
       return saveDB();
     }, id);
   const synced = async (p) =>
@@ -104,6 +106,11 @@ async function run(engine, executablePath) {
         viewerReads++;
       }
       return json([row]);
+    }
+    if (url.pathname === "/rest/v1/gp_rio_backups" && req.method === "GET" && params.get("user_id") === "eq." + owner) {
+      const rows = historyRows.filter(r => ["backup_day","kind","revision"].every(k =>
+        !params.has(k) || params.get(k) === "eq." + r[k]));
+      return json(params.get("select").includes("payload") ? rows.map(r => ({...r,payload:initial})) : rows);
     }
     if (url.pathname !== "/rest/v1/gp_rio_sync" || params.get("user_id") !== "eq." + owner) {
       errors.push("Unexpected request " + url.pathname);
@@ -314,6 +321,7 @@ async function run(engine, executablePath) {
           Array.from(document.fonts).some((f) => f.family === "Instrument" && f.status === "loaded");
       }));
       assert.equal(await a.evaluate(() => DueDates.daysUntil("2026-11-20", "2026-12-22")), -32);
+      assert.ok(await a.evaluate(() => validDB(state.db) && !state.db.expenses.some(x => x.id === "offline")));
       assert.equal(await save(a, "offline"), true);
       await a.waitForFunction(() => navigator.serviceWorker.controller !== null);
       assert.ok(await a.evaluate(async () => !!(await caches.match(location.href))));
@@ -412,6 +420,93 @@ async function run(engine, executablePath) {
     );
     assert.equal(await a.locator("#tabs").isVisible(), false);
     log("PASS staff refresh on revision change and clear data after revocation");
+    const staleBeforeRestore = stale;
+    // A genuine origin-private Chromium directory exercises handle persistence,
+    // read-back and file creation without accessing the user's Downloads.
+    const admin = await device();
+    await synced(admin);
+    await admin.goto(base + "#sao-luu");
+    await admin.reload();
+    await synced(admin);
+    const copied = admin.locator("#folder-status");
+    const beforeBackup = patches;
+    if (engine === chromium) {
+      await admin.evaluate(() => {
+        window.showDirectoryPicker = async ({startIn, mode}) => {
+          if (mode !== "readwrite" || startIn !== "downloads") throw Error("Bad picker options");
+          const root = await navigator.storage.getDirectory();
+          return root.getDirectoryHandle("File web nhớt", {create:true});
+        };
+      });
+      await admin.locator("#choose-folder").click();
+      await until(async () => (await copied.textContent()).includes("Đã kiểm tra 1 tệp"), "first local backup");
+      const name = "GP_RIO_2026-01-01_v1_ban-dau.json";
+      const fileText = () => admin.evaluate(async name => {
+        const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle("File web nhớt");
+        return (await (await folder.getFileHandle(name)).getFile()).text();
+      }, name);
+      assert.deepEqual(JSON.parse(await fileText()), initial);
+      historyRows.unshift({ ...historyRows[0], backup_day:"2026-01-02", created_at:"2026-01-02T16:00:00Z", kind:"daily" });
+      await admin.reload();
+      await synced(admin);
+      await until(async () => (await copied.textContent()).includes("Đã kiểm tra 2 tệp"), "catch up across reload");
+      log("PASS automatic folder backup and catch-up after a missed night");
+      const latest = () => admin.evaluate(async () => {
+        const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle("File web nhớt");
+        const file = await (await folder.getFileHandle("GP_RIO_moi_nhat.json")).getFile();
+        return JSON.parse(await file.text());
+      });
+      assert.deepEqual(await latest(), db);
+      db.company.name = "New synced version";
+      revision++;
+      await now(admin);
+      await synced(admin);
+      await until(async () => (await latest()).company.name === db.company.name, "live local backup");
+      assert.deepEqual(await latest(), db);
+      log("PASS automatic update of latest JSON after sync without clicking download");
+      await admin.evaluate(async name => {
+        const folder = await (await navigator.storage.getDirectory()).getDirectoryHandle("File web nhớt");
+        const stream = await (await folder.getFileHandle(name)).createWritable();
+        await stream.write("Existing user file");
+        await stream.close();
+      }, name);
+      await admin.reload();
+      await synced(admin);
+      await until(async () => (await copied.textContent()).includes("trùng tên"), "conflicting file");
+      assert.equal(await fileText(), "Existing user file");
+      await admin.locator("#stop-backups").click();
+      await until(async () => (await copied.textContent()).includes("Đã ngắt"), "disconnect");
+      await admin.reload();
+      await synced(admin);
+      assert.equal(await admin.locator("#stop-backups").isVisible(), false);
+      assert.equal(await fileText(), "Existing user file");
+      log("PASS local file collision and disconnect preserve existing files");
+    }
+    await admin.locator(".backup-history-btn").click();
+    const history = admin.locator("#backup-history");
+    const restore = history.getByText("Khôi phục", {exact:true}).first();
+    await restore.waitFor();
+    assert.ok(await history.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    assert.equal(patches, beforeBackup);
+    // A new cloud revision while the review window is open must defeat the restore.
+    const changed = structuredClone(db);
+    changed.company.name = "Newer data";
+    db = changed;
+    revision++;
+    await restore.click();
+    await until(() => stale > staleBeforeRestore, "conditional restore blocked");
+    assert.deepEqual(db, changed);
+    await admin.evaluate(() => closeModal());
+    await now(admin);
+    await synced(admin);
+    await admin.locator(".backup-history-btn").click();
+    await restore.click();
+    await until(() => db.company.name === initial.company.name, "confirmed restore");
+    await synced(admin);
+    assert.deepEqual(db, initial);
+    assert.deepEqual(await admin.evaluate(() => state.db), initial);
+    log("PASS admin-only history, conditional restore and stale revision protection");
+    await admin.context().close();
     assert.deepEqual(errors, []);
   } catch (err) {
     for (const ctx of browser.contexts())

@@ -104,7 +104,7 @@ async function main() {
         const url = new URL(route.request().url());
         if (url.origin !== "http://localhost") return route.abort();
         const file = url.pathname.slice(1);
-        if (/^(index\.html|viewer\.html|interface\.css|fonts\/[\w-]+\.woff2|sync\.js|due-dates\.js|vendor\/[^/]+\/supabase\.js|[\w.-]+\.png)$/.test(file))
+        if (/^(index\.html|viewer\.html|interface\.css|fonts\/[\w-]+\.woff2|sync\.js|backups\.js|due-dates\.js|vendor\/[^/]+\/supabase\.js|[\w.-]+\.png)$/.test(file))
           return route.fulfill({ path: file });
         return route.abort();
       });
@@ -272,6 +272,8 @@ async function main() {
       await p.evaluate(() => {
         goTab("settings");
       });
+      assert.equal(await p.locator('#backup-card [onclick="exportJSON()"]').count(), 0);
+      await p.locator(".backup-history-btn").click();
       const backup = structuredClone(seed);
       backup.products[0].id = "SP'123";
       backup.company.name = "Khôi phục";
@@ -319,6 +321,8 @@ async function main() {
       console.log(device, "PASS summary and statement due dates, including undated, paid and due today");
 
       await p.goto("http://localhost/viewer.html");
+      // Let the initial signed-out check finish before populating the synthetic viewer.
+      await p.evaluate(async () => { await client.auth.getSession(); });
       const viewerIssues = await p.evaluate((data) => {
         const problems = [];
         document.getElementById("login").classList.add("hide");

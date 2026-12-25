@@ -1,13 +1,13 @@
-const CACHE = "gp-rio-app-v11";
+const CACHE = "gp-rio-app-v12";
 const ROOT = new URL("./", self.location.href).href;
 const url = (path) => new URL(path, ROOT).href;
 const library = url("vendor/supabase-2.49.4/supabase.js");
-const sync = url("sync.js?v=10");
+const sync = url("sync.js?v=12");
 const excel = "https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js";
 const pages = [ROOT, url("viewer.html")];
 const assets = [
   "manifest.webmanifest", "viewer.webmanifest", "xt-v4-192.png", "xt-v4-512.png",
-  "due-dates.js", "interface.css", "fonts/instrument-sans.woff2", "fonts/red-hat-text.woff2",
+  "backups.js", "due-dates.js", "interface.css", "fonts/instrument-sans.woff2", "fonts/red-hat-text.woff2",
   "fonts/inter.woff2", "fonts/source-code-pro.woff2"
 ].map(url);
 const shell = [...pages, ...assets, library, sync];

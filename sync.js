@@ -75,9 +75,9 @@
   function hasLocalBusiness(d) {
     return validData(d) && MERGE_GROUPS.some((k) => d[k].length);
   }
-  function checkData(d) {
-    if (!validData(d)) throw Error("Dữ liệu sai cấu trúc hoặc trùng mã. Hãy kiểm tra bản sao lưu.");
-    if (!hasLocalBusiness(d)) throw Error("Dữ liệu trống. Đã dừng để tránh ghi đè.");
+  function checkData(d, source = "Dữ liệu") {
+    if (!validData(d)) throw Error(source + " sai cấu trúc hoặc trùng mã. Hãy kiểm tra bản sao lưu.");
+    if (!MERGE_GROUPS.some(k => d[k].length)) throw Error("Dữ liệu trống. Đã dừng để tránh ghi đè.");
   }
   function checkRow(r) {
     if (!r) throw Error("Không tìm thấy bản cloud");
@@ -306,6 +306,7 @@
   }
   function synced() {
     status("Đã đồng bộ • phiên bản " + meta.revision, "ok");
+    window.gpBackups?.tick();
   }
   function offline() {
     status("Mất mạng • giữ dữ liệu trên máy, tự thử lại khi có mạng", "attention", true);
@@ -357,11 +358,11 @@
       const current = localStorage.getItem(STORAGE_KEY);
       if (current !== savedRaw) {
         const other = JSON.parse(current);
-        checkData(other);
+        checkData(other, "Dữ liệu ở tab khác");
         const merged = mergeDB(previous, state.db, other);
         if (merged.clashes.length || merged.warnings.length)
           throw Error("Tab khác đã sửa cùng dữ liệu. Đóng biểu mẫu và kiểm tra lại trước khi nhập tiếp.");
-        checkData(merged.data);
+        checkData(merged.data, "Dữ liệu sau khi gộp");
         state.db = merged.data;
       }
       const next = snapshot();
@@ -718,7 +719,7 @@
       '"></div>' +
       '<div class="field"><label>Email</label><input id="gs-email" class="input" type="email" autocomplete="username"></div>' +
       '<div class="field"><label>Mật khẩu</label><input id="gs-pass" class="input" type="password" autocomplete="current-password"></div></div>' +
-      '<p class="mt-3 text-muted">Thiết bị mới sẽ tải dữ liệu sau khi đăng nhập. Nếu máy này đã có dữ liệu riêng, hãy tải bản sao lưu JSON trước khi chọn bản cloud.</p>' +
+      '<p class="mt-3 text-muted">Thiết bị mới sẽ tải dữ liệu sau khi đăng nhập. Khi thay sổ riêng chưa liên kết, ứng dụng sẽ tạo bản dự phòng trên máy.</p>' +
       '<div class="flex flex-wrap gap-2 mt-3"><button class="btn btn-primary" onclick="gpSync.login()">Đăng nhập</button><button class="btn" onclick="gpSync.initCloud()">Tạo bản cloud đầu tiên</button><button class="btn" onclick="gpSync.loadCloud()">Tải bản cloud về máy</button><button class="btn" onclick="gpSync.logout()">Đăng xuất</button></div>';
     openModal(
       "Đồng bộ dữ liệu",
@@ -806,7 +807,7 @@
   async function loadCloud() {
     if (!uid || busy) return toast("Cần đăng nhập và đợi đồng bộ hoàn tất.", "warn");
     if (dirty() || reviewPlan) return toast("Còn thay đổi chưa gửi. Hãy dùng Đồng bộ ngay hoặc Đối chiếu.", "warn");
-    if (!confirm("Thay dữ liệu máy bằng bản cloud? Hãy lưu bản sao JSON nếu chưa từng đồng bộ.")) return;
+    if (!confirm("Thay dữ liệu máy bằng bản cloud? Dữ liệu riêng chưa liên kết sẽ được sao lưu trước.")) return;
     busy = true;
     try {
       const before = snapshot(),
@@ -850,7 +851,70 @@
     if (!validData(r.data.payload)) throw Error("Dữ liệu gốc không hợp lệ");
     return r.data.payload;
   }
+  // Read snapshots using the signed-in owner's session and the table's SELECT-only policy.
+  function canReadBackups() {
+    return !!client && uid === OWNER && cfg.url === projectDefaults.url;
+  }
+  async function backups(entry) {
+    if (!canReadBackups()) throw Error("Cần đăng nhập tài khoản quản trị.");
+    const account = client;
+    const fields = "backup_day,kind,revision,created_at";
+    let query = account.from("gp_rio_backups").select(entry ? fields + ",payload" : fields).eq("user_id", uid);
+    if (entry) {
+      query = query.eq("backup_day", entry.backup_day).eq("kind", entry.kind).eq("revision", entry.revision);
+    }
+    const result = await query.order("created_at", { ascending: false }).limit(entry ? 1 : 31);
+    if (account !== client || !canReadBackups()) throw Error("Phiên đăng nhập đã thay đổi.");
+    if (result.error) throw Error("Chưa đọc được lịch sử. Kiểm tra mạng và đăng nhập lại nếu cần.");
+    if (!entry) return result.data;
+    const record = result.data[0];
+    if (!record) throw Error("Bản sao không còn trong lịch sử.");
+    checkRow(record);
+    return record.payload;
+  }
+  async function restoreBackup(entry) {
+    const checkReady = () => {
+      assertCurrent();
+      if (!canReadBackups() || !meta || dirty() || reviewPlan || saveError || firstRun || !navigator.onLine)
+        throw Error("Hoàn tất đồng bộ và đối chiếu trước khi khôi phục.");
+      if (Array.from(document.querySelectorAll('[id^="co-"]')).some(el => el.value !== el.defaultValue))
+        throw Error("Lưu thông tin công ty đang sửa trước khi khôi phục.");
+    };
+    if (busy) throw Error("Đang đồng bộ. Hãy thử lại sau vài giây.");
+    checkReady();
+    busy = true;
+    try {
+      const revision = meta.revision;
+      const payload = await backups(entry);
+      checkReady();
+      if (!document.getElementById("backup-history")) return;
+      if (equal(state.db, payload)) return toast("Dữ liệu hiện tại đã giống bản sao này.");
+      if (!confirm("Khôi phục bản " + fmtDate(entry.backup_day) + " (phiên bản " + entry.revision +
+        ", " + payload.invoices.length + " hóa đơn)? Toàn bộ sổ hiện tại trên các thiết bị sẽ được thay thế. Các thay đổi mới hơn có thể mất.")) return;
+      checkReady();
+      localStorage.setItem(BACKUP, savedRaw);
+      // A restore must never merge silently with newer data on another device.
+      const res = await client.from("gp_rio_sync")
+        .update({ payload, revision: revision + 1, updated_at: new Date().toISOString() })
+        .eq("user_id", uid).eq("revision", revision).select("revision").maybeSingle();
+      if (res.error || !res.data || Number(res.data.revision) !== revision + 1) {
+        queued = true;
+        throw Error("Chưa xác nhận khôi phục. Hãy đồng bộ và kiểm tra phiên bản hiện tại.");
+      }
+      checkReady();
+      applyCloud({ payload, revision: revision + 1 }, payload);
+      closeModal();
+      toast("Đã khôi phục và đồng bộ bản " + fmtDate(entry.backup_day));
+    } finally {
+      finish();
+    }
+  }
   window.gpSync = {
+    canReadBackups,
+    confirmedLedger: () => canReadBackups() && meta && tone === "ok" && !saveError && !reviewPlan
+      ? {revision: meta.revision, json: meta.base} : null,
+    backups,
+    restoreBackup,
     save,
     open,
     login,
@@ -868,6 +932,7 @@
   render = function () {
     previousRender();
     draw();
+    window.gpBackups?.draw();
   };
   const previousClose = closeModal;
   closeModal = function () {

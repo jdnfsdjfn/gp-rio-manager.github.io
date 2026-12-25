@@ -513,7 +513,7 @@ tbody tr:hover { background: var(--surface-2); }
   .print-sheet.a5 td,.print-sheet.a5 th {padding:4px}
 }
 </style>
-<link rel="stylesheet" href="./interface.css?v=11">
+<link rel="stylesheet" href="./interface.css?v=12">
 </head>
 <body class="notranslate">
 <div class="app">
@@ -2389,14 +2389,21 @@ function viewSettings(M) {
         '<p class="text-muted mb-3" id="gp-sync-status">Chưa cấu hình đồng bộ</p>' +
         '<div class="flex gap-2 flex-wrap"><button class="btn btn-primary" onclick="if(window.gpSync)gpSync.open();else toast(\'Đồng bộ chưa tải được\',\'err\')">Thiết lập / Đăng nhập</button><button class="btn" onclick="if(window.gpSync)gpSync.now()">Đồng bộ ngay</button><button class="btn" onclick="if(window.gpSync)gpSync.review()">Đối chiếu thay đổi</button><button class="btn" onclick="if(window.gpSync)gpSync.exportReview()">Tải bản đối chiếu gần nhất</button></div>' +
       '</div>';
-  var backup = '<div class="card">' +
-        '<div class="card-title mb-3">Tài khoản &amp; Sao lưu cục bộ</div>' +
-        '<p class="text-muted mb-3" style="font-size:12.5px">Trước khi đổi máy hoặc gỡ ứng dụng, hãy chờ <b>Đã đồng bộ</b> và tải bản sao lưu JSON. Dữ liệu chờ gửi chỉ có trên thiết bị này.</p>' +
-        '<div class="flex gap-2 flex-wrap">' +
-          '<button class="btn btn-blue" onclick="exportJSON()">' + ICONS.download + 'Tải bản sao JSON</button>' +
-          '<label class="btn" style="cursor:pointer">Khôi phục từ JSON<input type="file" accept=".json" style="display:none" onchange="importJSONFile(this)"></label>' +
-        '</div>' +
-      '</div>';
+  var backup = `<div class="card" id="backup-card">
+      <div class="card-title">Sao lưu tự động</div>
+      <p class="text-muted">Supabase lưu dữ liệu đã đồng bộ lúc <b>23 giờ</b> hằng ngày theo giờ Việt Nam, giữ trong 30 ngày.</p>
+      <button class="btn backup-history-btn" onclick="gpBackups.history()">Lịch sử sao lưu</button>
+      <div class="backup-folder">
+        <b>Downloads / File web nhớt</b>
+        <p class="text-muted">Chọn thư mục riêng tư và cho phép ghi. Web tự cập nhật tệp JSON sau khi đồng bộ, đồng thời chép bù các bản hằng ngày khi mở lại trên máy này.</p>
+        <p id="folder-status" role="status">Đang kiểm tra thư mục…</p>
+        <div class="flex gap-2 flex-wrap">
+          <button class="btn btn-primary" id="choose-folder" hidden onclick="gpBackups.choose()">Chọn thư mục File web nhớt</button>
+          <button class="btn btn-primary" id="grant-folder" hidden onclick="gpBackups.grant()">Cấp lại quyền ghi</button>
+          <button class="btn" id="stop-backups" hidden onclick="gpBackups.stop()">Ngắt kết nối</button>
+        </div>
+      </div>
+    </div>`;
   var exports = '<div class="card">' +
         '<div class="card-title mb-3">Xuất Excel (.xlsx) — báo cáo có định dạng</div>' +
         '<div class="flex gap-2 flex-wrap">' +
@@ -2415,7 +2422,7 @@ function viewSettings(M) {
         '<p class="text-muted mb-3" style="font-size:12.5px">Chỉ quản trị viên đã đăng nhập có thể tải lại dữ liệu Excel gốc từ Supabase. Thao tác sẽ ghi đè dữ liệu hiện tại.</p>' +
         '<button class="btn btn-danger btn-sm" onclick="resetToSeed()">Khôi phục từ Excel gốc</button>' +
       '</div>';
-  return '<div class="grid-2 settings-grid">'+sync+backup+company+'<div class="admin-cards">'+permissions+exports+'</div></div>';
+  return '<div class="grid-2 settings-grid">'+backup+'<div class="admin-cards">'+sync+permissions+'</div>'+company+'<div class="admin-cards">'+exports+'</div></div>';
 }
 function saveCompany() {
   state.db.company = {
@@ -3017,6 +3024,7 @@ function importJSONFile(input) {
       state.db = parsed;
       if (!saveDB()) return;
       render();
+      closeModal();
       toast("Khôi phục dữ liệu JSON thành công!");
     } catch (err) {
       toast("Lỗi đọc file JSON: " + err.message, "err");
@@ -3201,11 +3209,16 @@ document.addEventListener("keydown", function(e) {
 (function init() {
   loadTheme();
   state.db = loadDB();
+  if (location.hash === "#sao-luu") state.tab = "settings";
+  window.addEventListener("hashchange", function() {
+    if (location.hash === "#sao-luu") goTab("settings");
+  });
   render();
 })();
 </script>
 <script src="./vendor/supabase-2.49.4/supabase.js"></script>
-<script src="./sync.js?v=10" onerror="document.getElementById('gp-first-run').classList.remove('hidden');document.getElementById('gp-first-status').textContent='Không tải được mã đồng bộ. Mở lại khi có Internet.';document.getElementById('gp-first-submit').disabled=true;document.getElementById('gp-first-retry').onclick=function(){location.reload()};"></script>
+<script src="./backups.js?v=12"></script>
+<script src="./sync.js?v=12" onerror="document.getElementById('gp-first-run').classList.remove('hidden');document.getElementById('gp-first-status').textContent='Không tải được mã đồng bộ. Mở lại khi có Internet.';document.getElementById('gp-first-submit').disabled=true;document.getElementById('gp-first-retry').onclick=function(){location.reload()};"></script>
 <script>
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", function() {

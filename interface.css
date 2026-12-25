@@ -549,3 +549,17 @@ button.rank-line:hover,button.pay-row:hover,.sales-ticket:hover{background:var(-
  .debt-summary .debt-dates{min-width:98px}
  .debt-summary td:last-child .flex{flex-wrap:wrap}
 }
+
+/* Backup destination, local permission state and cloud snapshot history. */
+#backup-card{overflow-wrap:anywhere}
+#backup-card button[hidden]{display:none!important}
+#backup-card p,#backup-history p{font-size:13px;line-height:1.5}
+#backup-card .backup-history-btn{align-self:flex-start;margin-top:10px}
+.backup-folder{border-top:1px solid var(--border);margin:16px 0;padding-top:14px}
+.backup-folder p{margin:6px 0 10px}
+#folder-status{font-weight:600}
+#backup-card .btn,.backup-row .btn{white-space:normal;height:auto;min-height:38px}
+.backup-row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--border);padding:14px 0}
+.backup-row small{display:block;margin-top:3px;color:var(--muted)}
+#backup-history p{margin-bottom:14px}
+@media(max-width:670px){#backup-card .btn,.backup-row .btn{min-height:44px}}
